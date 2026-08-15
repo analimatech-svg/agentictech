@@ -56,11 +56,28 @@ Saída: relatório em texto no stdout, determinístico (mesma entrada produz
 sempre a mesma saída, sem chamada a LLM).
 """
 
+import difflib
 import re
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def list_skill_files() -> list[Path]:
+    """Lista todos os SKILL.md do catálogo, incluindo judge/SKILL.md.
+
+    Usado tanto por build_registry quanto pela varredura de arestas em
+    main(), para as duas listas nunca divergirem. Antes desta função existir,
+    build_registry() incluía judge/SKILL.md manualmente mas a varredura de
+    arestas em main() só olhava skills/*/*/SKILL.md, então uma referência
+    quebrada dentro do próprio judge/SKILL.md nunca era reportada.
+    """
+    files = sorted((REPO_ROOT / "skills").glob("*/*/SKILL.md"))
+    judge_file = REPO_ROOT / "judge" / "SKILL.md"
+    if judge_file.exists():
+        files.append(judge_file)
+    return files
 
 # Slugs do catálogo que não têm hífen (sdlc/*, quality/security, judge).
 # Servem de filtro: um token sem hífen só é tratado como candidato a
@@ -89,10 +106,8 @@ def build_registry() -> dict[str, Path]:
     """Mapeia slug (frontmatter name:) -> caminho do SKILL.md."""
     registry: dict[str, Path] = {}
     mismatches: list[str] = []
-    files = sorted((REPO_ROOT / "skills").glob("*/*/SKILL.md"))
+    files = list_skill_files()
     judge_file = REPO_ROOT / "judge" / "SKILL.md"
-    if judge_file.exists():
-        files.append(judge_file)
 
     for f in files:
         text = f.read_text(encoding="utf-8")
@@ -147,12 +162,44 @@ def is_plausible_slug(token: str) -> bool:
     return token in BARE_SINGLE_WORD_SLUGS
 
 
-def extract_candidates(text: str) -> set[str]:
+def looks_like_slug_typo(token: str, known_slugs: set[str]) -> bool:
+    """Detecta um provável typo de um slug real do registro.
+
+    is_plausible_slug() é um filtro léxico fechado (doc-*, os dois
+    hifenizados conhecidos, as palavras únicas conhecidas): qualquer token
+    fora desse formato é descartado antes mesmo de checar o registro. Isso
+    evita ruído (ex: "infraestrutura" numa frase-gatilho não vira candidato),
+    mas também tem o efeito colateral de esconder erros de digitação reais,
+    porque um typo como "deployy" ou "best-practice" (faltando o 's' de
+    "best-practices") também cai fora do formato esperado e é descartado do
+    mesmo jeito, silenciando exatamente o tipo de referência quebrada que
+    este script existe para pegar.
+
+    Este fallback usa distância de edição (difflib) contra os slugs reais do
+    registro: só vira candidato um token que é MUITO parecido com um slug
+    existente mas não é exatamente ele. Um token que não lembra nenhum slug
+    real (ex: "infraestrutura") continua sendo ignorado.
+
+    Escopo deliberadamente restrito: só é chamado (ver extract_candidates)
+    para tokens vindos de frase-gatilho (mecanismo A, ex: "isso é X") ou de
+    crase com prefixo de categoria (`docs/`, `sdlc/`, `quality/`), nunca
+    para token de crase "nua". Um valor de tabela de Input em crase, como
+    `changelog` (nome de campo, não referência a skill), tem exatamente o
+    mesmo formato léxico de um typo de slug real ("changelog" está a uma
+    distância de edição pequena de "doc-changelog"), e sem essa restrição de
+    escopo o fallback reintroduziria falso positivo nesse tipo de tabela.
+    """
+    if token in known_slugs:
+        return False
+    return bool(difflib.get_close_matches(token, known_slugs, n=1, cutoff=0.8))
+
+
+def extract_candidates(text: str, known_slugs: set[str]) -> set[str]:
     candidates: set[str] = set()
 
     for m in TRIGGER_RE.finditer(text):
         token = resolve_candidate(m.group(1))
-        if is_plausible_slug(token):
+        if is_plausible_slug(token) or looks_like_slug_typo(token, known_slugs):
             candidates.add(token)
 
     for m in BACKTICK_RE.finditer(text):
@@ -166,7 +213,10 @@ def extract_candidates(text: str) -> set[str]:
         token = resolve_candidate(raw)
         if not re.fullmatch(SLUG_TOKEN, token):
             continue
-        if is_plausible_slug(token):
+        has_category_prefix = raw.startswith(("docs/", "sdlc/", "quality/"))
+        if is_plausible_slug(token) or (
+            has_category_prefix and looks_like_slug_typo(token, known_slugs)
+        ):
             candidates.add(token)
 
     return candidates
@@ -174,7 +224,8 @@ def extract_candidates(text: str) -> set[str]:
 
 def main() -> int:
     registry, mismatches = build_registry()
-    all_files = sorted((REPO_ROOT / "skills").glob("*/*/SKILL.md"))
+    all_files = list_skill_files()
+    known_slugs = set(registry)
 
     broken: list[tuple[str, str]] = []  # (arquivo, token não resolvido)
     valid_edges = 0
@@ -185,7 +236,7 @@ def main() -> int:
         name_match = re.search(r"^name:\s*(\S+)", text, re.M)
         own_slug = name_match.group(1) if name_match else f.parent.name
 
-        for token in sorted(extract_candidates(text)):
+        for token in sorted(extract_candidates(text, known_slugs)):
             if token == own_slug:
                 self_refs.append((str(f.relative_to(REPO_ROOT)), token))
                 continue
