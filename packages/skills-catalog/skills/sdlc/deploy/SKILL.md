@@ -1,4 +1,23 @@
+---
+name: deploy
+description: Publica o software já validado em produção de forma controlada, rastreável e reversível, produzindo um pacote de deploy com gate pré-deploy, registro de execução, release notes para stakeholders não técnicos, checklist de ativação de monitoramento, verificação pós-deploy, confirmação de rollback executável e status final. Use quando o relatório de validação já tiver veredicto APROVADO ou APROVADO COM RESSALVAS e for hora de publicar a mudança em staging, canary ou produção, com plano de rollback e monitoramento prontos antes da execução. Também aciona em 'publicar em produção', 'release notes', 'plano de rollback', 'gate de deploy'. NÃO use para validar o software antes do deploy (isso é papel da skill validator, que vem antes) nem para acompanhar o sistema depois de já publicado (isso é papel da skill monitor, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Deploy
+
+## Quando usar
+
+- Quando o relatório de validação já tem veredicto APROVADO ou APROVADO COM RESSALVAS e é hora de publicar a mudança em staging, canary ou produção, com plano de rollback e monitoramento prontos antes da execução.
+- Também aciona em pedidos como "publicar em produção", "release notes", "plano de rollback" ou "gate de deploy".
+
+## Quando NÃO usar
+
+- Para validar o software antes do deploy: isso é papel da skill validator, que vem antes.
+- Para acompanhar o sistema depois de já publicado: isso é papel da skill monitor, que vem depois.
 
 ## Metadados
 
@@ -66,6 +85,44 @@ Rules:
 - Monitoring must be activated as part of the deploy, not as a separate follow-up task.
 - Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Prosseguir com o deploy mesmo quando o relatório de validação tem veredicto BLOQUEADO, assumindo que o time vai corrigir os problemas depois em produção.
+**Comportamento correto ✅:** Interromper o processo imediatamente diante de veredicto BLOQUEADO e listar o que precisa ser resolvido antes de qualquer nova tentativa de publicação.
+
+**Anti-padrão ❌:** Ativar dashboards e alertas de monitoramento como tarefa de acompanhamento posterior ao deploy, deixando o sistema sem observabilidade durante a janela crítica logo após a publicação.
+**Comportamento correto ✅:** Ativar o monitoramento como etapa obrigatória dentro do próprio processo de deploy, confirmando dashboards, alertas de erro, latência e KPIs de negócio antes de considerar o deploy concluído.
+
+**Anti-padrão ❌:** Considerar o plano de rollback pronto só porque existe um documento descrevendo os passos, sem confirmar que ele é realmente executável dentro do tempo de recuperação definido.
+**Comportamento correto ✅:** Testar e confirmar a executabilidade do rollback antes do início do deploy, não depois de um incidente já ter ocorrido.
+
+## Exemplo prático
+
+**Contexto:** Uma plataforma de pagamentos recorrentes para academias de ginástica teve a cobrança mensal automática validada com veredicto APROVADO COM RESSALVAS, e precisa ser publicada em produção para o primeiro lote de academias clientes.
+
+**Input de exemplo:**
+- `relatorio_validacao`: "Veredicto: APPROVED WITH RESERVATIONS. Bug HIGH não crítico: mensagem de erro genérica quando o cartão é recusado"
+- `plano_deploy`: "Deploy em canary para 5% das academias, com expansão gradual em 48 horas"
+- `plano_rollback`: "Reverter para a versão anterior do serviço de cobrança em até 10 minutos, ativado se a taxa de falha de cobrança ultrapassar 5%"
+- `changelog`: "Adicionado: cobrança recorrente automática mensal via cartão salvo"
+- `ambiente_destino`: "canary"
+
+**Trecho do output esperado:**
+
+## 1. Gate Pré-Deploy
+
+Relatório de validação: APROVADO COM RESSALVAS, sem bug CRITICAL, dentro do critério para prosseguir. Plano de rollback revisado e testado em ambiente de staging, com tempo de reversão confirmado em 6 minutos. Aprovação da coordenadora financeira documentada em 2026-08-10.
+
+## 4. Checklist de Ativação de Monitoramento
+
+- [x] Dashboard de taxa de falha de cobrança ativo antes do início do canary
+- [x] Alerta configurado para taxa de falha acima de 5% em janela de 15 minutos, canal Slack #cobranca-oncall
+- [x] Equipe de plantão notificada do início da janela de canary
+
+## 7. Status final
+
+CONCLUÍDO COM ADVERTÊNCIAS. O bug HIGH de mensagem genérica no cartão recusado segue como item pendente para a próxima iteração, sem impacto na taxa de sucesso de cobrança observada no canary.
 
 ## Critério de sucesso
 

@@ -1,4 +1,24 @@
+---
+name: doc-postmortem
+description: Gera um postmortem sem culpa a partir de um incidente, com linha do tempo, impacto medido, causa raiz pelo método dos 5 Porquês separada explicitamente entre "Confirmado" (com evidência direta como log, curl, consulta a banco ou código-fonte) e "Hipótese mais provável, não a única possível", ações corretivas com responsável e prazo, e o que funcionou bem durante a resposta. Use na fase de Monitor logo após a resolução de um incidente, quando houver `linha_do_tempo`, `impacto_medido` e `acoes_tomadas` disponíveis, para documentar o que aconteceu sem apontar responsabilidade individual. Também aciona em 'postmortem', 'análise de incidente', 'causa raiz', '5 porquês', 'blameless'. NÃO use para retrospectiva de sprint (isso é doc-retrospective, que cobre cadência de time e processo, não falha de sistema) nem para o plano de reversão em si (doc-rollback-plan).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.1.0
+---
+
 # Skill: Postmortem sem Culpa
+
+## Quando usar
+
+- Na fase de Monitor, logo após a resolução de um incidente, quando já houver linha do tempo, impacto medido e ações tomadas disponíveis.
+- Para documentar o que aconteceu sem apontar responsabilidade individual, separando causa raiz confirmada de hipótese provável.
+- Também aciona em pedidos como "postmortem", "análise de incidente", "causa raiz", "5 porquês" ou "blameless".
+
+## Quando NÃO usar
+
+- Para retrospectiva de sprint (use doc-retrospective, que cobre cadência de time e processo, não falha de sistema).
+- Para o plano de reversão em si (use doc-rollback-plan).
 
 ## Metadados
 
@@ -44,7 +64,7 @@ Rules:
   - Never accepted as confirmation, must be labeled "Hipótese": "this usually happens", general knowledge about the tool without checking the specific documentation for this case, "what tends to happen" in other projects or other times, assumption based on prior experience without new evidence.
   - If nothing has direct evidence yet, the "Confirmado" subsection must say so explicitly ("nenhuma causa confirmada ainda") instead of being silently omitted or filled with disguised hypothesis.
   - For each hypothesis, state what would be needed to turn it into a confirmed fact. If confirmation depends on something out of reach (another account, another team, third-party tool without access), say so directly.
-- Include an explicit "What worked well" section to reinforce positive behaviors and responses.
+- Include an explicit "What worked well" section to reinforce positive behaviors and responses. MINIMUM-POSITIVES EXCEPTION: aim for at least two concrete positive points, but do not fabricate a second one to hit the count. If honest review of the incident response surfaces only one genuine positive point, or none at all, state that directly instead of inventing generic praise ("the team communicated well") without a concrete basis. When fewer than two are found, add one sentence naming what would need to happen next time to have something more to point to.
 - Every corrective action must have: a named owner (role, not just a name), a defined deadline, and a measurable outcome.
 - Tone: factual, neutral, constructive. No judgment language.
 - Structure: Executive summary, Timeline (with confirmation method per event), Impact, Root cause analysis (5 Whys) split into two always-present subsections ("Confirmado" and "Hipótese mais provável, não a única possível"), What worked well, Corrective actions, Open questions.
@@ -59,11 +79,51 @@ Context:
 Language: Brazilian Portuguese
 ```
 
+## Anti-padrões
+
+**Anti-padrão ❌:** Atribuir a causa raiz a uma pessoa específica, como "o desenvolvedor esqueceu de rodar a migração", em vez de investigar por que o processo permitiu esse esquecimento.
+**Comportamento correto ✅:** Elevar a causa raiz ao nível de processo, sistema ou fator organizacional, como "a esteira de deploy não bloqueia releases sem migração aplicada", conforme exige a regra de blameless do Prompt base.
+
+**Anti-padrão ❌:** Apresentar uma hipótese plausível como se fosse fato confirmado, por exemplo "provavelmente foi um vazamento de memória", sem log, consulta a banco ou outra evidência direta que sustente a afirmação.
+**Comportamento correto ✅:** Rotular explicitamente cada causa como "Confirmado" (com evidência direta) ou "Hipótese mais provável, não a única possível", e declarar "nenhuma causa confirmada ainda" quando não houver evidência suficiente.
+
+**Anti-padrão ❌:** Listar ação corretiva vaga, como "melhorar o monitoramento", sem responsável nomeado nem prazo definido, tornando a ação inrastreável.
+**Comportamento correto ✅:** Cada ação corretiva com responsável nomeado pelo papel e prazo com data definida, como especificado nos campos obrigatórios do documento.
+
+**Anti-padrão ❌:** Preencher a seção "O que funcionou bem" com elogio genérico sem base concreta, como "a comunicação foi boa", só para atingir dois pontos, quando a resposta ao incidente não teve, na prática, nada de destacável.
+**Comportamento correto ✅:** Quando a resposta ao incidente genuinamente não produziu dois pontos positivos concretos, registrar honestamente o que foi encontrado, mesmo que seja apenas um ponto ou nenhum, em vez de fabricar elogio vazio.
+
+## Exemplo prático
+
+**Contexto:** um SaaS de agendamento de serviços sofreu uma indisponibilidade de 38 minutos no envio de lembretes por WhatsApp e precisa de um postmortem sem culpa para registrar o ocorrido.
+
+**Input de exemplo:**
+- `linha_do_tempo`: "14:02 alerta de erro 5xx disparado, confirmado por log de produção; 14:07 identificado esgotamento do pool de conexões com o provedor de WhatsApp, confirmado por consulta ao painel do provedor; 14:40 serviço restaurado após reinício do worker"
+- `impacto_medido`: "1.850 lembretes não enviados, funcionalidade de notificação indisponível por 38 minutos"
+- `acoes_tomadas`: "Time de plataforma reiniciou o worker de filas às 14:35, executado por Bruno Alves"
+- `acoes_corretivas`: "Aumentar o pool de conexões e adicionar alerta de saturação"
+
+**Trecho do output esperado:**
+```
+## Análise de causa raiz (5 Porquês)
+
+Confirmado: o worker de envio de lembretes esgotou o pool de conexões com o provedor de WhatsApp às 14:07, confirmado por consulta ao painel do provedor às 14:09.
+
+Hipótese mais provável, não a única possível: o aumento de agendamentos simultâneos no horário de pico pode ter elevado a demanda de envio acima da capacidade configurada do pool. Para confirmar, seria necessário comparar o volume de agendamentos desse dia com a média histórica, dado ainda não levantado.
+
+## Ações corretivas
+
+| Ação | Responsável | Prazo |
+|---|---|---|
+| Aumentar o pool de conexões do worker de 20 para 60 | Tech Lead de Plataforma | 20/08/2026 |
+| Criar alerta de saturação do pool acima de 80% de uso | Time de Observabilidade | 25/08/2026 |
+```
+
 ## Critério de sucesso
 
 - [ ] A causa raiz chega ao nível de processo, sistema ou fator organizacional, sem apontar responsabilidade individual
 - [ ] Cada ação corretiva tem responsável nomeado (pelo papel) e prazo definido com data
-- [ ] A seção "O que funcionou bem" está presente e contém pelo menos dois pontos positivos concretos
+- [ ] A seção "O que funcionou bem" está presente e contém pelo menos dois pontos positivos concretos, OU, quando a resposta ao incidente genuinamente não produziu dois pontos positivos concretos, a seção documenta honestamente o que foi encontrado (um ponto, ou nenhum) em vez de inflar com elogio genérico sem base
 - [ ] Os 5 Porquês estão encadeados com evidências, não com suposições
 - [ ] Toda afirmação de causa raiz está rotulada explicitamente como "Confirmado" ou "Hipótese mais provável, não a única possível", nunca misturada sem essa distinção. Se nada foi confirmado ainda, a seção "Confirmado" diz isso às claras ("nenhuma causa confirmada ainda") em vez de ser omitida ou preenchida com hipótese disfarçada
 - [ ] O documento pode ser compartilhado com toda a organização sem constrangimento para nenhuma pessoa

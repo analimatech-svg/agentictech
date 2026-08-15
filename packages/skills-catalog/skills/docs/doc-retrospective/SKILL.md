@@ -1,4 +1,24 @@
+---
+name: doc-retrospective
+description: Estrutura a retrospectiva de sprint ou marco de entrega em 4 quadrantes (went well, didn't go well, insights e action items), revisando os action items da retrospectiva anterior, o health check do time em 5 dimensões e a tendência de velocidade dos últimos 3 sprints, analisando a cadência do time e a qualidade do processo, não incidentes de sistema. Use na fase de Monitor ao fechar um sprint ou marco, quando houver `sprint_id` e `dados_sprint` (itens comprometidos, entregues e não entregues), preferencialmente com `action_items_retro_anterior` para fechar o loop de melhoria contínua. Também aciona em 'retrospectiva de sprint', 'went well didn't go well', 'health check do time', 'action items do sprint'. NÃO use para analisar um incidente ou falha de produção (isso é doc-postmortem, que cobre causa raiz técnica) nem para comunicar mudanças de versão aos usuários, que é doc-release-notes.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Retrospectiva de Sprint (Monitor → Melhoria Contínua)
+
+## Quando usar
+
+- Na fase de Monitor, ao fechar um sprint ou marco, quando houver o identificador do sprint e os dados de itens comprometidos, entregues e não entregues.
+- Preferencialmente com os action items da retrospectiva anterior, para fechar o loop de melhoria contínua.
+- Também aciona em pedidos como "retrospectiva de sprint", "went well didn't go well", "health check do time" ou "action items do sprint".
+
+## Quando NÃO usar
+
+- Para analisar um incidente ou falha de produção (use doc-postmortem, que cobre causa raiz técnica).
+- Para comunicar mudanças de versão aos usuários (use doc-release-notes).
 
 ## Metadados
 
@@ -180,6 +200,42 @@ BLOCKING RULES:
 - BLOCKED if: previous retrospective action items exist but were not reviewed in Section 1. The retrospective improvement loop is broken if old actions are never checked. ❌ Jumping straight to the four quadrants when a previous retro exists. ✅ Section 1 is always the first section and always covers previous action items.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Registrar um item do quadrante "didn't go well" apontando uma pessoa específica, como "fulano não entregou a tempo", em vez da causa sistêmica por trás do atraso.
+**Comportamento correto ✅:** Descrever a causa sistêmica, como "critério de aceite ambíguo em 4 de 8 tarefas gerou retrabalho nos dias 6 a 8", mantendo o foco em processo, não em indivíduo.
+
+**Anti-padrão ❌:** Pular a revisão dos action items da retrospectiva anterior e ir direto para os quatro quadrantes, quebrando o loop de melhoria contínua entre sprints.
+**Comportamento correto ✅:** Sempre abrir o documento revisando o status de cada action item anterior (feito, não feito ou em andamento) antes de qualquer outra seção, exceto quando for genuinamente a primeira retrospectiva do time.
+
+**Anti-padrão ❌:** Criar um action item vago, como "melhorar a comunicação entre Design e Engenharia", sem owner nomeado nem prazo definido.
+**Comportamento correto ✅:** Especificar a mudança concreta com owner e prazo, como "agendar sincronização de 15 minutos entre Design e Engenharia no início de cada sprint, responsável Maria, prazo antes do dia 1 do Sprint 13".
+
+## Exemplo prático
+
+**Contexto:** o squad responsável pela plataforma de sinistros de uma seguradora está fechando o Sprint 14, marcado por atraso na entrega de uma integração com uma seguradora parceira.
+
+**Input de exemplo:**
+- `sprint_id`: "Sprint 14"
+- `dados_sprint`: "Goal: entregar o fluxo de abertura de sinistro digital. 8 itens comprometidos, 6 entregues, 2 não entregues por dependência externa"
+- `eventos_notaveis`: "A API da seguradora parceira ficou fora do ar por 2 dias durante o sprint"
+- `action_items_retro_anterior`: [{descricao: "Automatizar checklist manual de deploy", owner: "Carlos", prazo: "Sprint 14, Dia 3", status: "done"}]
+
+**Trecho do output esperado:**
+```
+## 1. Revisão dos action items da retrospectiva anterior
+
+| Action Item | Owner | Prazo | Status | Notas |
+|---|---|---|---|---|
+| Automatizar checklist manual de deploy | Carlos | Sprint 14, Dia 3 | Feito | Workflow no GitHub Actions substituiu o checklist manual, reduzindo o tempo de deploy de 25 para 6 minutos |
+
+## 4. Went well
+- A automação do checklist de deploy, action item da retro anterior, eliminou o atraso recorrente que vínhamos tendo nos últimos 3 sprints.
+
+## 5. Didn't go well
+- A indisponibilidade da API da seguradora parceira por 2 dias bloqueou os testes de integração de TSK-041 e TSK-044, adiando as duas entregas para o Sprint 15.
 ```
 
 ## Critério de sucesso

@@ -1,4 +1,23 @@
+---
+name: doc-data-model
+description: Documenta o modelo de dados do domínio, com catálogo de entidades, especificação de atributos, mapa de relacionamentos com cardinalidades, regras e restrições de domínio e diagrama ER em Mermaid, funcionando como ponte entre a linguagem ubíqua do relatório de discovery e o schema técnico do banco de dados, cada entidade nomeada em linguagem de negócio e não como constraint SQL crua. Use quando o usuário tiver um relatório de discovery com o glossário do domínio e requisitos ou user stories, e precisar projetar um modelo de dados novo ou documentar um schema existente que precisa ser renomeado para linguagem de domínio. Também aciona em 'modelo de dados', 'diagrama ER', 'entidades e relacionamentos', 'data model'. NÃO use para documentar a arquitetura técnica geral do sistema (isso é doc-architecture) nem para especificar o contrato de API que expõe esses dados (isso é doc-api-contract).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Data Model Documentation
+
+## Quando usar
+
+- Quando o usuário tiver um relatório de discovery com o glossário do domínio e requisitos ou user stories, e precisar projetar um modelo de dados novo ou documentar um schema existente que precisa ser renomeado para linguagem de domínio.
+- Também aciona em pedidos como "modelo de dados", "diagrama ER", "entidades e relacionamentos" ou "data model".
+
+## Quando NÃO usar
+
+- Para documentar a arquitetura técnica geral do sistema (isso é a skill doc-architecture).
+- Para especificar o contrato de API que expõe esses dados (isso é a skill doc-api-contract).
 
 ## Metadados
 
@@ -161,6 +180,45 @@ BLOCKING RULES:
 - BLOCKED if: the Ubiquitous Language Alignment section is absent or any term from the Discovery glossary is missing from it — the model must be provably derived from the domain language, not invented independently.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Nomear entidades com termos técnicos genéricos como `UserRecord`, `DataObject` ou `Item`, sem relação com o glossário de linguagem ubíqua do Discovery.
+**Comportamento correto ✅:** Nomear toda entidade a partir de um termo exato do glossário de Discovery, preenchendo a coluna de Origem, para que o modelo espelhe o domínio e não o banco de dados.
+
+**Anti-padrão ❌:** Documentar um relacionamento entre duas entidades sem indicar a cardinalidade, como "Consultant para Session" sem especificar 1:N, 1:1 ou N:M.
+**Comportamento correto ✅:** Especificar sempre a cardinalidade explícita e um nome verbal do relacionamento (ex: "conduz", "requer"), porque um relacionamento sem cardinalidade não pode ser implementado nem validado.
+
+**Anti-padrão ❌:** Expressar uma regra de domínio diretamente em sintaxe SQL, como `CHECK (amount > 0)` ou `UNIQUE(email)`, em vez de descrevê-la em linguagem de negócio.
+**Comportamento correto ✅:** Escrever a regra em linguagem de negócio (ex: "o valor do ciclo de faturamento deve ser maior que zero, pois um ciclo de valor zero indica erro de cadastro") e indicar o nível de aplicação (BD, aplicação ou ambos).
+
+## Exemplo prático
+
+**Contexto:** Uma consultoria de carreira quer documentar o modelo de dados do módulo que conecta consultores a sessões agendadas com clientes, para orientar a criação do schema técnico.
+
+**Input de exemplo:**
+- `discovery_report`: glossário com os termos "Consultant", "Client", "Session" e "AvailabilitySlot"
+- `requisitos`: user stories descrevendo que um consultor define horários disponíveis e um cliente agenda uma sessão dentro de um desses horários
+- `bounded_context`: scheduling
+
+**Trecho do output esperado:**
+```markdown
+## 1. ENTITY CATALOG
+| Entity Name | Domain Description | Discovery Source |
+|---|---|---|
+| Consultant | Profissional que oferece sessões de consultoria de carreira | Consultant |
+| Session | Encontro agendado entre um consultor e um cliente em um horário definido | Session |
+
+## 3. RELATIONSHIP MAP
+| Entity A | Cardinality | Entity B | Relationship Name | Domain Notes |
+|---|---|---|---|---|
+| Consultant | 1:N | Session | conducts | Um consultor conduz muitas sessões; toda sessão pertence a exatamente um consultor |
+
+## 4. DOMAIN RULES AND CONSTRAINTS
+| Rule | Entity | Enforcement Level | Description |
+|---|---|---|---|
+| Sessão dentro de horário disponível | Session | Aplicação | Uma sessão só pode ser agendada dentro de um AvailabilitySlot aberto pelo consultor, nunca fora dele |
 ```
 
 ## Critério de sucesso

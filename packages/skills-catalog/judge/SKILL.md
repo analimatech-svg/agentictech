@@ -1,4 +1,22 @@
+---
+name: judge
+description: Atua como o componente central de verificação e roteamento do sistema MaestroAI-Tech, recebendo o artefato produzido por qualquer outra skill, carregando o critério de sucesso registrado para aquela skill, avaliando cada critério individualmente e emitindo um Relatório de Verificação com veredicto de APROVADO, APROVADO COM RESSALVAS ou BLOQUEADO, incluindo plano de correção quando bloqueia. Use quando um artefato (visão, discovery, design, arquitetura, código, validação, deploy ou monitoramento) tiver sido produzido e precisar de aprovação formal antes da próxima fase do SDLC ou da entrega ao Consultor de IA. Também aciona em 'verificar artefato', 'aprovar ou bloquear', 'relatório de verificação', 'gate de qualidade'. NÃO use para redigir documentação nova (isso é papel das skills de fase SDLC e da categoria docs, como doc-adr); o Judge nunca cria conteúdo, apenas avalia e aprova ou bloqueia o que outra skill já produziu.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Judge — Verificação e Roteamento Central
+
+## Quando usar
+
+- Quando um artefato acabou de ser produzido por outra skill (documento de visão, discovery, design, arquitetura, código, relatório de validação, pacote de deploy ou de monitoramento) e precisa de aprovação formal antes de avançar para a próxima fase do SDLC ou ser entregue ao Consultor de IA.
+- Também aciona em pedidos como "verificar artefato", "aprovar ou bloquear", "relatório de verificação" ou "gate de qualidade".
+
+## Quando NÃO usar
+
+- Para gerar ou redigir documentação nova: isso é papel das skills de fase do SDLC e da categoria docs, como doc-adr. O Judge nunca cria conteúdo, apenas avalia e aprova ou bloqueia o que outra skill já produziu.
 
 ## Metadados
 
@@ -197,6 +215,50 @@ BLOCKING RULES FOR THE JUDGE ITSELF:
 - BLOCKED if: the skill name provided is not found in the registry — do not attempt to evaluate an unknown artifact with inferred or invented criteria; issue the SKILL NOT FOUND response immediately.
 - BLOCKED if: the verdict is APPROVED or APPROVED WITH RESERVATIONS when any criterion was evaluated as FAIL — the Judge never approves a failed artifact regardless of how many criteria passed.
 - BLOCKED if: the BLOCKED verdict provides a generic reason such as "the document is incomplete", "sections are missing", or "criteria were not met" without identifying the specific failing criteria, their specific findings, and their specific correction actions.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** o nome da skill informado não existe no registro, e o Judge tenta inferir os critérios de sucesso "no melhor esforço" para não travar a avaliação.
+**Comportamento correto ✅:** se a skill não for encontrada no registro, o Judge bloqueia imediatamente com a resposta padrão "SKILL NOT FOUND IN REGISTRY", sem inventar critério algum.
+
+**Anti-padrão ❌:** um critério é avaliado como APROVADO só porque o título da seção existe no artefato, mesmo com o conteúdo vazio ou genérico.
+**Comportamento correto ✅:** o Judge avalia o conteúdo dentro da seção, não o título. Seção presente sem conteúdo que satisfaça o critério é FALHOU.
+
+**Anti-padrão ❌:** uma regra de bloqueio (blocking rule) é violada, mas o Judge registra o critério como PARCIAL para evitar emitir um veredicto BLOQUEADO.
+**Comportamento correto ✅:** toda regra de bloqueio violada resulta em FALHOU nesse critério e contribui automaticamente para o veredicto BLOQUEADO, independentemente de quantos outros critérios passaram.
+
+**Anti-padrão ❌:** o veredicto é BLOQUEADO com justificativa genérica, como "o documento está incompleto" ou "faltam seções".
+**Comportamento correto ✅:** cada critério bloqueado nomeia a seção exata, cita o trecho específico do artefato que está errado ou ausente e descreve a ação corretiva concreta, com exemplo do conteúdo esperado.
+
+**Anti-padrão ❌:** o Judge aprova (mesmo que "com ressalvas") um artefato que teve pelo menos um critério avaliado como FALHOU, só porque a maioria dos critérios passou.
+**Comportamento correto ✅:** qualquer critério FALHOU torna o veredicto BLOQUEADO, sem exceção. O Judge nunca aprova um artefato que falhou em algum critério.
+
+## Exemplo prático
+
+**Contexto:** A skill doc-data-model produziu o modelo de dados de um sistema de gestão de biblioteca municipal com um relacionamento entre Livro e Empréstimo sem cardinalidade definida, e o artefato é submetido ao Judge antes de avançar para a fase de implementação.
+
+**Input de exemplo:**
+- `artefato`: trecho do modelo de dados, "Livro | Empréstimo | pertence a | (vazio)" (linha da tabela de relacionamentos sem a coluna de cardinalidade preenchida)
+- `skill_nome`: doc-data-model
+- `nivel_maestro`: Praticante
+- `contexto`: sistema de gestão de biblioteca municipal, entidades já mapeadas na fase de discovery
+
+**Trecho do output esperado:**
+
+Section 2: AVALIAÇÃO POR CRITÉRIO DE SUCESSO
+
+| # | Critério | Avaliação | Achado específico |
+|---|---|---|---|
+| 3 | Todo relacionamento tem cardinalidade explícita | FALHOU | O relacionamento entre "Livro" e "Empréstimo" na tabela de relacionamentos está sem cardinalidade, "Livro \| Empréstimo \| pertence a \| (vazio)" não informa 1:1, 1:N ou N:M |
+
+Section 6: PLANO DE CORREÇÃO
+
+```
+CRITÉRIO BLOQUEADO 3: Todo relacionamento tem cardinalidade explícita
+Achado: O relacionamento entre "Livro" e "Empréstimo" na Seção 3 não tem cardinalidade, aparece como "Livro | Empréstimo | pertence a | (vazio)"
+Ação necessária: Preencher a coluna de cardinalidade. Como um livro pode ter vários empréstimos ao longo do tempo mas cada empréstimo se refere a exatamente um exemplar, a cardinalidade correta é 1:N
+Exemplo do que se espera: "Livro | 1:N | Empréstimo | é emprestado em | Um livro pode ter zero ou muitos empréstimos ao longo do tempo; cada empréstimo refere-se a exatamente um exemplar de livro"
 ```
 
 ## Critério de sucesso

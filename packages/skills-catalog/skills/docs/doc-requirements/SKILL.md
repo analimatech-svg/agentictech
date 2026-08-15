@@ -1,4 +1,24 @@
+---
+name: doc-requirements
+description: Gera o documento de requisitos funcionais (RF) e não funcionais (RNF) do sistema a partir de um relatório de discovery, garantindo que cada requisito seja testável, rastreável até uma fonte (entrevista, regra de negócio, regulação) e que os RNFs tenham valor numérico verificável, além de uma tabela de rastreabilidade RF para User Story e uma lista de requisitos em aberto. Use na fase de Discovery quando houver `relatorio_discovery` validado, com ou sem `personas`, `entrevistas_notas` e `restricoes_nao_funcionais` conhecidas, para transformar o problema validado em requisitos formais antes de virar backlog. Também aciona em 'requisitos funcionais', 'requisitos não funcionais', 'RF e RNF', 'critério de aceite', 'rastreabilidade de requisitos'. NÃO use para descrever personas de usuário (isso é doc-persona, insumo opcional deste documento) nem para desenhar telas ou protótipos de interface.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Requisitos
+
+## Quando usar
+
+- Na fase de Discovery, quando houver um relatório de discovery validado, para transformar o problema já validado em requisitos formais antes de virar backlog.
+- Com ou sem personas, notas de entrevistas e restrições não funcionais já conhecidas.
+- Também aciona em pedidos como "requisitos funcionais", "requisitos não funcionais", "RF e RNF", "critério de aceite" ou "rastreabilidade de requisitos".
+
+## Quando NÃO usar
+
+- Para descrever personas de usuário (use doc-persona, insumo opcional deste documento).
+- Para desenhar telas ou protótipos de interface.
 
 ## Metadados
 
@@ -99,6 +119,42 @@ Rules:
 - Use the ubiquitous language from the discovery report consistently. Do not introduce synonyms or technical terms not present in the discovery glossary.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Escrever um requisito funcional como "o sistema deve ser amigável ao usuário" com critério de aceite "a interface é intuitiva", ambos impossíveis de testar objetivamente.
+**Comportamento correto ✅:** Formular o requisito com um critério de aceite mensurável, respondendo "como sabemos que este requisito foi atendido", como no exemplo de tempo de resposta abaixo de 800ms com 50 sessões simultâneas.
+
+**Anti-padrão ❌:** Definir um requisito não funcional como "o sistema deve ser rápido" ou "o sistema deve ser seguro", sem valor numérico nem método de verificação.
+**Comportamento correto ✅:** Atribuir a cada RNF um valor alvo numérico e um método de verificação específico, como "p95 ≤ 500ms sob 100 usuários concorrentes, verificado por teste de carga com k6 em staging".
+
+**Anti-padrão ❌:** Formalizar um requisito ambíguo mesmo sem informação suficiente, criando falsa confiança de que ele já está pronto para virar backlog.
+**Comportamento correto ✅:** Mover o requisito ambíguo para a seção "Requisitos em aberto", com o que está faltando, quem pode resolver e a data alvo de resolução, em vez de formalizá-lo prematuramente.
+
+## Exemplo prático
+
+**Contexto:** uma rede de farmácias está formalizando os requisitos de um novo sistema de controle de estoque com alerta de validade próxima, a partir do relatório de discovery já validado.
+
+**Input de exemplo:**
+- `relatorio_discovery`: "Farmacêuticos perdem em média 6 horas por semana conferindo validade de produtos manualmente. Problema validado em pesquisa com 8 farmácias da rede"
+- `personas`: ["Farmacêutico responsável"]
+- `restricoes_nao_funcionais`: ["Disponibilidade 99,5%", "resposta abaixo de 800ms", "LGPD"]
+
+**Trecho do output esperado:**
+```
+## Requisitos funcionais
+
+| ID | Descrição | Critério de Aceite | Persona | Fonte |
+|---|---|---|---|---|
+| RF-001 | O sistema deve alertar o farmacêutico responsável quando um lote estiver a 30 dias do vencimento | Alerta aparece no painel em até 5 minutos após a virada da data de corte, para 100% dos lotes cadastrados com validade | Farmacêutico responsável | Relatório de discovery, seção 3 |
+
+## Requisitos não funcionais
+
+| ID | Categoria | Descrição | Valor Alvo | Método de Verificação | Fonte |
+|---|---|---|---|---|---|
+| RNF-001 | Performance | Tempo de resposta da consulta de estoque | p95 igual ou menor que 800ms sob 100 usuários simultâneos | Teste de carga com k6 em staging | Restrição não funcional informada |
+| RNF-002 | Compliance | Classificação de dados de clientes | Campos de dado pessoal criptografados em repouso e em trânsito | Auditoria de segurança antes do go-live | LGPD |
 ```
 
 ## Critério de sucesso

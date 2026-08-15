@@ -1,4 +1,23 @@
+---
+name: doc-api-contract
+description: Produz a especificação de contrato de API para interfaces RESTful ou orientadas a eventos, indo além do boilerplate OpenAPI para documentar estratégia de versionamento, taxonomia de erros, modelo de autenticação, limites de rate limiting e política de breaking changes, de forma que qualquer consumidor interno ou externo consiga integrar e planejar migrações sem ler o código. Use quando o usuário tiver um documento de requisitos ou de arquitetura e precisar formalizar o catálogo de endpoints, os schemas de request e response e as regras de compatibilidade entre versões de uma API `rest` ou `event-driven`. Também aciona em 'contrato de API', 'especificação de endpoints', 'OpenAPI', 'política de breaking changes'. NÃO use para documentar a arquitetura geral do sistema (isso é doc-architecture) nem para registrar a decisão isolada de adotar REST ou eventos (isso é doc-adr).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: API Contract Specification
+
+## Quando usar
+
+- Quando o usuário tiver um documento de requisitos ou de arquitetura e precisar formalizar o catálogo de endpoints, os schemas de request e response e as regras de compatibilidade entre versões de uma API `rest` ou `event-driven`.
+- Também aciona em pedidos como "contrato de API", "especificação de endpoints", "OpenAPI" ou "política de breaking changes".
+
+## Quando NÃO usar
+
+- Para documentar a arquitetura geral do sistema (isso é a skill doc-architecture).
+- Para registrar a decisão isolada de adotar REST ou eventos (isso é a skill doc-adr).
 
 ## Metadados
 
@@ -229,6 +248,47 @@ BLOCKING RULES:
 - BLOCKED if: the breaking change policy is absent — consumers cannot plan migrations or set internal SLAs without knowing when and how the API changes.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Documentar apenas a resposta de sucesso de um endpoint e deixar de listar os códigos de erro possíveis, como se o endpoint nunca pudesse falhar.
+**Comportamento correto ✅:** Preencher a tabela de casos de erro para todo endpoint que pode falhar, com status HTTP, código de erro de domínio e a condição que o dispara, conforme a regra de bloqueio do prompt base.
+
+**Anti-padrão ❌:** Descrever autenticação de forma vaga, como "usar um token" ou "Bearer token", sem especificar o header exato, o formato e o mecanismo de expiração e renovação.
+**Comportamento correto ✅:** Especificar o tipo exato de token (Bearer JWT, API Key ou OAuth2 com escopo), o nome do header, o tempo de expiração e o endpoint de renovação.
+
+**Anti-padrão ❌:** Definir um campo de request apenas como `string` ou `number` sem restrição de tamanho, formato ou regra de negócio.
+**Comportamento correto ✅:** Especificar tipo, restrição em linguagem de negócio e valor de exemplo realista para cada campo, evitando que a ausência de constraint vire uma porta aberta para dados inválidos.
+
+**Anti-padrão ❌:** Publicar uma nova versão da API sem descrever explicitamente o que constitui uma breaking change nem o prazo de deprecação da versão anterior.
+**Comportamento correto ✅:** Manter a política de breaking changes sempre presente, com lista afirmativa do que quebra compatibilidade, cronograma mínimo de deprecação e mecanismo de notificação aos consumidores.
+
+## Exemplo prático
+
+**Contexto:** Uma clínica veterinária pediu o contrato de API do módulo de agendamento de consultas, que será consumido pelo aplicativo mobile dos tutores de pets.
+
+**Input de exemplo:**
+- `requisitos`: user stories descrevendo que o tutor deve listar horários disponíveis, agendar consulta e cancelar com até 2 horas de antecedência
+- `arquitetura`: API REST hospedada atrás de API Gateway, autenticação via JWT emitido pelo serviço de identidade da clínica
+- `versao_anterior`: não se aplica, é a versão v1 inicial
+- `tipo_api`: rest
+
+**Trecho do output esperado:**
+```markdown
+2. ENDPOINT CATALOG
+| Endpoint | Method | Purpose | Auth Required | Rate Limit | Idempotent |
+|---|---|---|---|---|---|
+| /pets/{id}/appointments | GET | Listar consultas agendadas do pet, com status e veterinário responsável | Yes, Bearer JWT | 100 req/min por chave | Yes |
+| /appointments | POST | Agendar uma nova consulta em um horário disponível | Yes, Bearer JWT, scope: write:appointments | 20 req/min por chave | No |
+| /appointments/{id}/cancel | POST | Cancelar uma consulta agendada, respeitando a janela mínima de 2 horas | Yes, Bearer JWT | 20 req/min por chave | Yes |
+
+4. ERROR TAXONOMY
+#### Domain Error Codes
+| Error Code | HTTP Status | Description | Resolution for Consumer |
+|---|---|---|---|
+| APPOINTMENT_NOT_FOUND | 404 | Nenhuma consulta existe com o ID informado | Verificar o ID antes de enviar, listando consultas em GET /pets/{id}/appointments |
+| CANCELLATION_WINDOW_EXPIRED | 422 | Cancelamento solicitado a menos de 2 horas do horário marcado | Orientar o tutor a comparecer ou contatar a clínica diretamente |
 ```
 
 ## Critério de sucesso

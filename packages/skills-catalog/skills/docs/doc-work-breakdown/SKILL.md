@@ -1,4 +1,23 @@
+---
+name: doc-work-breakdown
+description: Decompõe um objetivo de negócio ou iniciativa em uma hierarquia executável de Épicos, Features e Tasks, preservando a rastreabilidade do "por que" em todos os níveis e entregando o mapa de tudo que precisa acontecer para o objetivo ser atingido, com granularidade suficiente para estimar e priorizar. Use quando existir um objetivo de negócio descrito em linguagem de negócio (não técnica), com ou sem restrições de prazo e capacidade já conhecidas, para estruturar o backlog antes do refinamento das histórias individuais ou do planejamento de um sprint. Também aciona em 'work breakdown', 'épico feature task', 'estrutura do backlog', 'decompor iniciativa'. NÃO use para escrever a User Story individual com critérios de aceite em Gherkin (isso é doc-user-story) nem para comprometer o time com um sprint específico a partir do backlog já priorizado (isso é doc-sprint-plan).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "1.0.0"
+---
+
 # Skill: Work Breakdown (Épico → Feature → Task)
+
+## Quando usar
+
+- Quando existir um objetivo de negócio descrito em linguagem de negócio (não técnica), com ou sem restrições de prazo e capacidade já conhecidas, para estruturar o backlog antes do refinamento das histórias individuais ou do planejamento de sprint.
+- Quando o pedido mencionar work breakdown, épico feature task, estrutura do backlog ou decompor iniciativa.
+
+## Quando NÃO usar
+
+- Para escrever a User Story individual com critérios de aceite em Gherkin (use doc-user-story).
+- Para comprometer o time com um sprint específico a partir do backlog já priorizado (use doc-sprint-plan).
 
 ## Metadados
 
@@ -163,6 +182,48 @@ BLOCKING RULES:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Definir o critério de sucesso de um épico como "o código está implantado" ou "a funcionalidade foi entregue", confundindo entrega técnica com resultado de negócio.
+**Comportamento correto ✅:** Definir o critério de sucesso do épico como uma métrica ou resultado de negócio testável por um stakeholder não técnico, por exemplo um comportamento novo que o usuário passa a conseguir realizar.
+
+**Anti-padrão ❌:** Criar uma feature puramente técnica, como "configurar pipeline de CI/CD", sem nenhum valor observável para o usuário final.
+**Comportamento correto ✅:** Reservar o nível de feature para fatias que entregam valor reconhecível ao usuário; trabalho técnico sem valor direto vira task vinculada a uma feature que tem valor, ou é sinalizado como épico habilitador.
+
+**Anti-padrão ❌:** Misturar features e tasks no mesmo nível da hierarquia, quebrando a estrutura estrita de Épico maior que Feature maior que Task e dificultando o rastreio do backlog.
+**Comportamento correto ✅:** Manter a hierarquia sempre em três níveis distintos, com cada task vinculada a uma feature e cada feature vinculada a um épico, sem itens soltos fora dessa cadeia.
+
+## Exemplo prático
+
+**Contexto:** Uma operadora de plano de saúde quer estruturar o backlog da iniciativa de portal de autoatendimento para beneficiários antes de detalhar as histórias individuais.
+
+**Input de exemplo:**
+- `objetivo_negocio`: Permitir que beneficiários consultem, marquem e cancelem consultas sem precisar ligar para a central de atendimento
+- `restricoes`: equipe de 3 desenvolvedores, prazo de 4 meses, integração obrigatória com o sistema legado de autorização de procedimentos
+- `nivel_detalhe`: completo
+- `capacidade_sprint`: 3 devs, sprints de 2 semanas, cerca de 15 story points por sprint
+
+**Trecho do output esperado:**
+
+2. MAPA DE ÉPICOS
+
+| Epic ID | Nome | Objetivo de negócio | Critério de sucesso | Escopo estimado | Prioridade |
+|---|---|---|---|---|---|
+| EP-001 | Beneficiários Marcam Consultas Sem Ligar Para a Central | Reduzir o volume de ligações para a central de agendamento | Redução de 40% nas ligações de agendamento em 3 meses após o lançamento | L | Alta |
+
+3. DECOMPOSIÇÃO POR ÉPICO
+
+### EP-001: Beneficiários Marcam Consultas Sem Ligar Para a Central
+
+#### Features
+
+| Feature ID | Nome | Valor para o usuário | Critério de conclusão | Tamanho estimado | Dependências |
+|---|---|---|---|---|---|
+| FT-001 | Consultar horários disponíveis por especialidade | Beneficiário vê horários reais sem telefonar | Beneficiário encontra e seleciona um horário disponível em menos de 2 minutos | M | Integração com sistema legado de autorização |
+
+FT-001 Tasks:
+- [ ] TSK-001: Implementar endpoint GET /horarios-disponiveis integrado ao sistema legado | Est: 3 dias | Component: backend
 
 ## Critério de sucesso
 

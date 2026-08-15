@@ -1,4 +1,22 @@
+---
+name: code-review
+description: Revisa código-fonte linha a linha identificando problemas de legibilidade, duplicação, complexidade ciclomática, acoplamento e cobertura, produzindo um relatório com sugestões priorizadas por impacto, métricas de qualidade, verificação de aderência a ADRs e veredicto de aprovado, aprovado com ressalvas ou solicitar revisão. Use quando existir código-fonte completo de um módulo ou PR e a linguagem de programação for informada, tipicamente na fase de Builder ou Validator, com ou sem documento de arquitetura e ADRs aprovados para checar aderência. Também aciona em 'code review', 'revisão de código', 'complexidade ciclomática', 'revisar PR'. NÃO use para auditar boas práticas gerais de arquitetura e decisões fora do código (isso é best-practices) nem para focar especificamente em vulnerabilidades e falhas de segurança (isso é security). Diferente das skills doc-*, esta skill avalia e pode bloquear o avanço, não apenas documenta.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "1.0.0"
+---
+
 # Skill: Code Review
+
+## Quando usar
+
+- Quando existe código-fonte completo de um módulo ou PR e a linguagem de programação é informada, tipicamente na fase de Builder ou Validator, com ou sem documento de arquitetura e ADRs aprovados para checar aderência.
+- Também aciona em pedidos como "code review", "revisão de código", "complexidade ciclomática" ou "revisar PR".
+
+## Quando NÃO usar
+
+- Para auditar boas práticas gerais de arquitetura e decisões fora do código (isso é best-practices) nem para focar especificamente em vulnerabilidades e falhas de segurança (isso é security). Diferente das skills doc-*, esta skill avalia e pode bloquear o avanço, não apenas documenta.
 
 ## Metadados
 
@@ -86,6 +104,55 @@ Rules:
 - Focus on correctness, maintainability, and architectural integrity.
 - Write in the language of the input. Code examples should follow the conventions of the programming language.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Classificar uma preferência estilística, como convenção de nomenclatura pessoal ou formatação de código, como prioridade HIGH no relatório, inflando a severidade de problemas que não afetam corretude nem manutenibilidade.
+**Comportamento correto ✅:** Reservar prioridade HIGH para violações reais de Clean Architecture, SOLID ou tratamento de erro crítico, e classificar preferências estilísticas como LOW ou nem sequer reportá-las como issue.
+
+**Anti-padrão ❌:** Apontar um problema de complexidade ciclomática ou duplicação apenas descrevendo o sintoma, sem indicar a localização exata (arquivo e linha) nem sugerir a correção com exemplo de código.
+**Comportamento correto ✅:** Localizar cada issue com arquivo e linha, e acompanhar a sugestão de uma reescrita concreta do trecho problemático, não apenas uma recomendação abstrata.
+
+**Anti-padrão ❌:** Entregar um relatório só com críticas, sem registrar nenhum ponto positivo do código revisado, mesmo quando existem práticas que deveriam ser preservadas e replicadas em outros módulos.
+**Comportamento correto ✅:** Incluir a seção de pontos de aprovação com o que foi bem feito, reforçando os padrões que o time deve manter nas próximas implementações.
+
+## Exemplo prático
+
+**Contexto:** O serviço de recomendação de produtos de um e-commerce de cosméticos teve um PR aberto com a lógica de sugestão de itens complementares, e o time pediu revisão antes do merge.
+
+**Input de exemplo:**
+- `codigo`: "function recomendar(carrinho) { if (carrinho.itens.length > 0) { if (carrinho.total > 150) { if (carrinho.categoria === 'skincare') { ... } } } }"
+- `linguagem`: "JavaScript"
+- `documento_arquitetura`: "RecomendacaoContext deve depender apenas da interface IHistoricoComprasRepository"
+- `threshold_complexidade`: 8
+
+**Trecho do output esperado:**
+
+## 2. Issues por Categoria
+
+**Prioridade HIGH, categoria CYCLOMATIC COMPLEXITY.** Localização: `recomendacao.js`, linhas 12 a 28. A função `recomendar` tem complexidade ciclomática 11, acima do threshold de 8, com três níveis de condicional aninhado.
+Sugestão de correção:
+```javascript
+function recomendar(carrinho) {
+  if (!temItensElegiveis(carrinho)) return [];
+  return buscarComplementaresPorCategoria(carrinho.categoria, carrinho.total);
+}
+```
+
+## 3. Métricas
+
+| Métrica | Valor | Threshold | Status |
+|---|---|---|---|
+| Complexidade ciclomática máxima | 11 (função `recomendar`) | 8 | Acima do limite |
+| Duplicação estimada | 6% | Não definido | Informativo |
+
+## 5. Pontos de Aprovação
+
+Os nomes das variáveis `carrinho`, `itens` e `categoria` seguem a linguagem ubíqua do domínio de e-commerce, facilitando a leitura sem necessidade de comentários explicativos.
+
+## 6. Veredicto
+
+SOLICITAR REVISÃO. A complexidade ciclomática acima do threshold na função `recomendar` é uma issue HIGH que precisa ser corrigida antes do merge.
 
 ## Critério de sucesso
 

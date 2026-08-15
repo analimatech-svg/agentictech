@@ -1,4 +1,23 @@
+---
+name: doc-prototype
+description: Gera o roteiro de prototipagem navegável a partir de um mockup aprovado, especificando mapa de interatividade por tela (o que é clicável e o que é estático), comportamento de cada interação, animações e transições, fluxos cobertos com a hipótese que cada um valida, e o roteiro de sessão de teste com usuários. Use quando já existir `mockup_aprovado`, `user_stories_priorizadas` e `cenarios_validacao` definidos, para planejar a validação de hipóteses de produto com usuários reais antes de implementar código. Também aciona em 'protótipo navegável', 'roteiro de teste com usuário', 'mapa de interatividade', 'sessão de usabilidade'. NÃO use para especificar cores, tipografia e estados visuais dos componentes (isso é doc-mockup, pré-requisito obrigatório) nem para levantar requisitos funcionais do sistema.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.1.0
+---
+
 # Skill: Protótipo
+
+## Quando usar
+
+- Quando já existir um mockup aprovado, User Stories priorizadas e cenários de validação definidos, para planejar a validação de hipóteses com usuários reais antes de implementar código.
+- Também aciona em pedidos como "protótipo navegável", "roteiro de teste com usuário", "mapa de interatividade" ou "sessão de usabilidade".
+
+## Quando NÃO usar
+
+- Para especificar cores, tipografia e estados visuais dos componentes (use doc-mockup, pré-requisito obrigatório desta skill).
+- Para levantar requisitos funcionais do sistema.
 
 ## Metadados
 
@@ -57,6 +76,43 @@ Structure the output in three parts:
    - Success metrics: how to determine if the hypothesis was validated
 
 Language: Brazilian Portuguese
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Especificar uma transição apenas como "com animação suave", sem indicar o tipo (fade, slide, push) nem a duração em milissegundos.
+**Comportamento correto ✅:** Descrever cada transição com tipo e duração concretos, como "slide horizontal, 300ms, easing ease-out", conforme exige o mapa de interatividade.
+
+**Anti-padrão ❌:** Redigir tarefas do roteiro de teste que já indicam o caminho esperado, como "clique no botão azul no canto superior direito para finalizar a compra", induzindo o participante em vez de observar seu comportamento natural.
+**Comportamento correto ✅:** Formular tarefas de forma neutra, descrevendo o objetivo a alcançar sem revelar o caminho, para que a sessão realmente valide a hipótese de usabilidade.
+
+**Anti-padrão ❌:** Cobrir apenas o fluxo de sucesso (happy path) no roteiro de prototipagem, ignorando como o usuário reage a erros de validação ou estados vazios.
+**Comportamento correto ✅:** Incluir também fluxos de erro no mapa de interatividade, garantindo que o protótipo valide como o produto se comporta quando algo dá errado, não só quando tudo funciona.
+
+## Exemplo prático
+
+**Contexto:** um aplicativo de delivery de comida quer validar com usuários reais se o novo fluxo de finalização de pedido reduz o abandono no carrinho, antes de implementar qualquer código.
+
+**Input de exemplo:**
+- `mockup_aprovado`: "Especificação visual da tela de checkout: campo de endereço, seleção de forma de pagamento, botão 'Confirmar pedido', com estados normal e erro documentados"
+- `user_stories_priorizadas`: ["Como cliente, quero confirmar meu pedido em menos de 3 toques", "Como cliente, quero saber o tempo estimado de entrega antes de pagar"]
+- `cenarios_validacao`: ["Hipótese: reduzir os campos do checkout de 6 para 3 aumenta a taxa de conclusão do pedido em pelo menos 15%"]
+- `ferramenta_prototipagem`: Figma
+
+**Trecho do output esperado:**
+```
+### Fluxo: Finalização de pedido
+
+Tela inicial: Carrinho
+Sequência: Carrinho, Endereço de entrega, Forma de pagamento, Confirmação
+Tela final: Pedido confirmado
+Hipótese validada: reduzir os campos do checkout de 6 para 3 aumenta a taxa de conclusão em pelo menos 15%
+
+### Roteiro de sessão de teste
+
+Tarefa 1: finalize um pedido de uma pizza grande de calabresa para entrega no seu endereço cadastrado.
+Critério de observação: quantos toques o participante usa até a confirmação, e em qual etapa hesita.
+Métrica de sucesso: o participante conclui o pedido em até 3 toques sem pedir ajuda.
 ```
 
 ## Critério de sucesso

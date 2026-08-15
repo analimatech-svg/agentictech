@@ -1,4 +1,23 @@
+---
+name: doc-test-cases
+description: Gera os casos de teste derivados dos critérios de aceitação Gherkin das User Stories, cobrindo o fluxo feliz de cada cenário, fluxos de erro (entradas inválidas, sistema indisponível, acesso não autorizado) e edge cases (valores vazios, limites máximos, caracteres especiais), sempre com ID do caso, pré-condição, passos numerados, resultado esperado e status de execução. Use quando já existirem User Stories com critérios de aceitação em Gherkin (Dado/Quando/Então) e um plano de testes com escopo definido, e for necessário detalhar os casos concretos que serão executados. Também aciona em 'casos de teste', 'test cases', 'cenários de teste', 'derivar Gherkin'. NÃO use para definir o escopo e os tipos de teste de uma release (isso é doc-test-plan, que vem antes) nem para consolidar o resultado da execução desses casos (isso é doc-test-report, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "1.1.0"
+---
+
 # Skill: Casos de Teste
+
+## Quando usar
+
+- Quando já existirem User Stories com critérios de aceitação em Gherkin (Dado/Quando/Então) e um plano de testes com escopo definido, e for preciso detalhar os casos concretos que serão executados.
+- Quando o pedido mencionar casos de teste, test cases, cenários de teste ou derivar Gherkin.
+
+## Quando NÃO usar
+
+- Para definir o escopo e os tipos de teste de uma release (use doc-test-plan, que vem antes).
+- Para consolidar o resultado da execução desses casos (use doc-test-report, que vem depois).
 
 ## Metadados
 
@@ -51,6 +70,34 @@ Each test case must include:
 
 Language: Brazilian Portuguese
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Gerar apenas casos de teste para o caminho feliz de cada cenário Gherkin, ignorando fluxos de erro e edge cases, deixando comportamentos de falha sem cobertura.
+**Comportamento correto ✅:** Para cada cenário Gherkin, gerar também casos de entrada inválida, indisponibilidade de sistema, acesso não autorizado e valores extremos (vazio, limite máximo, caracteres especiais).
+
+**Anti-padrão ❌:** Escrever passos de execução ambíguos como "testar o login" ou "verificar se funciona", que dependem da interpretação de quem executa o teste.
+**Comportamento correto ✅:** Escrever passos numerados e determinísticos, com ações específicas que qualquer testador consegue reproduzir e obter o mesmo resultado.
+
+**Anti-padrão ❌:** Descrever o resultado esperado de forma subjetiva, como "a tela deve parecer correta", que não pode ser verificado de forma objetiva nem automatizado depois.
+**Comportamento correto ✅:** Descrever o resultado esperado como um fato observável e verificável, por exemplo o texto exibido na tela, o código de retorno da API ou o valor gravado no banco de dados.
+
+## Exemplo prático
+
+**Contexto:** Um sistema de reserva de salas de coworking já tem a User Story do fluxo de reserva por hora com critérios de aceite em Gherkin e precisa dos casos de teste concretos antes da execução.
+
+**Input de exemplo:**
+- `user_stories`: US-014: Como Marcos, associado do coworking, quero reservar uma sala por hora, para garantir o espaço antes de sair de casa. Cenário: Dado que a sala Aurora está disponível às 14h, Quando Marcos reserva o horário das 14h às 15h, Então a reserva é confirmada e a sala aparece como ocupada para outros associados
+- `plano_testes`: Escopo cobre fluxo de reserva, cancelamento e conflito de horário. Tipos de teste: funcional e regressão
+- `sistema_descricao`: reserva mínima de 30 minutos e máxima de 4 horas consecutivas por associado
+
+**Trecho do output esperado:**
+
+| ID | Descrição | Pré-condição | Passos | Resultado esperado | Status |
+|---|---|---|---|---|---|
+| TC-014 | Reservar sala disponível por 1 hora | Sala Aurora livre às 14h | 1. Acessar tela de reservas. 2. Selecionar sala Aurora. 3. Escolher horário 14h às 15h. 4. Confirmar reserva | Reserva aparece como confirmada e a sala Aurora fica indisponível para outros associados entre 14h e 15h | |
+| TC-015 | Tentar reservar sala já ocupada no mesmo horário | Sala Aurora reservada por outro associado das 14h às 15h | 1. Acessar tela de reservas. 2. Selecionar sala Aurora. 3. Escolher horário 14h às 15h. 4. Confirmar reserva | Sistema exibe a mensagem "Horário indisponível para esta sala" e não cria a reserva | |
+| TC-016 | Tentar reservar por 5 horas consecutivas | Sala Aurora livre no período solicitado | 1. Acessar tela de reservas. 2. Selecionar sala Aurora. 3. Escolher horário das 9h às 14h. 4. Confirmar reserva | Sistema bloqueia a confirmação e exibe "Reserva máxima de 4 horas consecutivas" | |
 
 ## Critério de sucesso
 

@@ -1,4 +1,24 @@
+---
+name: doc-mockup
+description: Gera a especificação visual completa de cada tela do sistema a partir de um wireframe aprovado, incluindo paleta de cores em hexadecimal, escala tipográfica em px e rem, escala de espaçamento em pixels, catálogo de componentes reutilizáveis com todos os estados (normal, hover, foco, loading, desabilitado, erro) e verificação de contraste WCAG AA. Use quando já existir um wireframe validado (`wireframe_aprovado`) e for necessário transformar a estrutura em especificação implementável, com ou sem guia de estilo e ferramenta alvo (Figma, Sketch, Adobe XD) definidos. Também aciona em 'especificação visual', 'design tokens', 'mockup de tela', 'catálogo de componentes'. NÃO use para gerar a estrutura e hierarquia da tela (isso é doc-wireframe, pré-requisito obrigatório) nem para o roteiro de interatividade e navegação, que é escopo de doc-prototype.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Mockup
+
+## Quando usar
+
+- Quando já existir um wireframe aprovado e for necessário transformar a estrutura em especificação visual implementável (cores, tipografia, espaçamento e estados dos componentes).
+- Com ou sem guia de estilo e ferramenta alvo (Figma, Sketch, Adobe XD) definidos.
+- Também aciona em pedidos como "especificação visual", "design tokens", "mockup de tela" ou "catálogo de componentes".
+
+## Quando NÃO usar
+
+- Para gerar a estrutura e a hierarquia da tela (use doc-wireframe, pré-requisito obrigatório desta skill).
+- Para o roteiro de interatividade e navegação, que é escopo de doc-prototype.
 
 ## Metadados
 
@@ -132,6 +152,7 @@ BLOCKING RULES (apply before returning the specification):
   ❌ "Leave generous space between the logo and the navigation."
   ✅ "Space between logo and navigation: 24px (space-6 token)."
 - BLOCKED if: any interactive component is documented with fewer than 4 states (normal, hover/focus, loading or active, disabled or error). Components with fewer states are under-specified and will produce inconsistent implementations.
+  COMPONENT-STATE EXCEPTION: the 4-state minimum assumes every interactive component supports all four state categories. When a specific component genuinely does not have a meaningful version of one category (e.g., a toggle-style component has no distinct "loading" state because the action is instantaneous, or a purely navigational icon has no "error" state because it triggers no server operation that can fail), do not fabricate a placeholder row. Instead, state explicitly in the Notes column why that state does not apply to this component (e.g., "Not applicable: this action is synchronous and never enters a loading state"). Fewer than 4 documented states without this explicit justification remains BLOCKED.
 - BLOCKED if: any text-on-background color pair has no contrast ratio documented. Accessibility is not optional.
 - BLOCKED if: the mockup spec references a component or screen that is not in the wireframe. Scope creep between wireframe and mockup is a design governance failure.
   ❌ Mockup includes a "dark mode variant" that was never in the wireframe or any User Story.
@@ -141,11 +162,49 @@ BLOCKING RULES (apply before returning the specification):
 Write in the language of the input.
 ```
 
+## Anti-padrões
+
+**Anti-padrão ❌:** Descrever uma cor de forma subjetiva, como "use um azul para as ações primárias", sem valor hexadecimal, token semântico nem verificação de contraste.
+**Comportamento correto ✅:** Definir o token com o valor exato, como `color-primary: #2563EB`, com a razão de contraste verificada contra o fundo, conforme a tabela de design tokens.
+
+**Anti-padrão ❌:** Documentar um componente interativo apenas nos estados normal e hover, deixando loading, foco, desabilitado e erro sem especificação, o que gera inconsistência na implementação.
+**Comportamento correto ✅:** Documentar no mínimo 4 estados por componente interativo (normal, hover ou foco, loading ou ativo, desabilitado ou erro), com cor, borda e comportamento de cada um.
+
+**Anti-padrão ❌:** Omitir silenciosamente o estado de loading ou erro de um componente porque "não parecia se aplicar", sem nenhuma nota explicando o motivo, deixando a tabela com menos de 4 estados sem justificativa.
+**Comportamento correto ✅:** Quando um estado genuinamente não se aplica ao componente (ex: um ícone de navegação sem operação assíncrona não tem estado de loading), registrar isso explicitamente na coluna Observações em vez de simplesmente omitir a linha.
+
+**Anti-padrão ❌:** Incluir no mockup um componente ou tela que não existia no wireframe aprovado, como um "modo escuro" nunca discutido, gerando scope creep entre as fases de design.
+**Comportamento correto ✅:** Garantir que cada componente e tela do mockup mapeie 1:1 para o wireframe aprovado, e tratar qualquer novo escopo como um pedido de nova rodada de wireframe antes do mockup.
+
+## Exemplo prático
+
+**Contexto:** um e-commerce de eletrônicos teve o wireframe da tela de checkout aprovado e precisa da especificação visual completa antes de repassar para o time de desenvolvimento no Figma.
+
+**Input de exemplo:**
+- `wireframe_aprovado`: "Tela de Checkout: cabeçalho com logo, formulário de endereço, resumo do pedido, botão 'Finalizar compra'. Componentes: input de texto, botão primário, card de resumo. Aprovado em 01/08/2026"
+- `guia_estilo`: "Paleta da marca: azul petróleo como cor primária, tipografia Inter"
+- `ferramenta_alvo`: Figma
+
+**Trecho do output esperado:**
+```
+### Botão "Finalizar compra"
+
+| Estado | Fundo | Texto | Borda | Ícone | Observações |
+|---|---|---|---|---|---|
+| Normal | color-primary (#0F4C5C) | #FFFFFF | nenhuma | nenhum | Aparência padrão |
+| Hover | color-primary-dark (#0A3540) | #FFFFFF | nenhuma | nenhum | Escurece 10% no hover |
+| Foco | color-primary (#0F4C5C) | #FFFFFF | 3px color-focus-ring | nenhum | Indicador de navegação por teclado |
+| Loading | color-primary com 50% de opacidade | #FFFFFF | nenhuma | spinner | Bloqueia novos cliques durante o processamento |
+| Desabilitado | color-disabled (#9CA3AF) | #FFFFFF | nenhuma | nenhum | Não clicável, cursor not-allowed |
+
+Contraste do botão no estado normal: 8.2:1 sobre fundo branco, dentro do padrão WCAG AA.
+```
+
 ## Critério de sucesso
 
 - [ ] Todos os valores de cor estão em hexadecimal e mapeados a tokens semânticos (primária, superfície, erro, texto)
 - [ ] Todos os valores de espaçamento são concretos em pixels ou rem — zero termos subjetivos
-- [ ] Cada componente interativo tem no mínimo 4 estados documentados (normal, hover/foco, loading/ativo, desabilitado/erro)
+- [ ] Cada componente interativo tem no mínimo 4 estados documentados (normal, hover/foco, loading/ativo, desabilitado/erro), OU, quando um estado genuinamente não se aplica ao componente, a tabela registra explicitamente por que ele foi omitido em vez de simplesmente não aparecer
 - [ ] Cada par texto-fundo tem razão de contraste calculada e status WCAG AA documentado
 - [ ] Nenhum componente ou tela no mockup está ausente do wireframe aprovado (zero scope creep)
 

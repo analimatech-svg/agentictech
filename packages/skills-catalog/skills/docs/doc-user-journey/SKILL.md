@@ -1,4 +1,23 @@
+---
+name: doc-user-journey
+description: Mapeia a jornada do usuário etapa por etapa, descrevendo ação realizada, pensamento, emoção, ponto de atrito e oportunidade de melhoria, produzindo a jornada AS-IS (como o usuário faz hoje) e, quando o fluxo proposto é informado, também a jornada TO-BE, além de um mapa de calor emocional e os principais atritos e oportunidades ordenados por impacto. Use quando já existir uma persona definida em discovery com objetivos e frustrações documentados, um objetivo específico que ela quer alcançar e a descrição do fluxo atual (de entrevistas ou observação), para revelar onde está o atrito real antes de propor uma solução. Também aciona em 'jornada do usuário', 'user journey', 'AS-IS e TO-BE', 'mapa de atrito'. NÃO use para escrever a funcionalidade individual que resolve um trecho dessa jornada (isso é doc-user-story) nem para desenhar as telas que implementam o fluxo (isso é doc-wireframe).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "2.0.0"
+---
+
 # Skill: Jornada do Usuário
+
+## Quando usar
+
+- Quando já existir uma persona definida em discovery com objetivos e frustrações documentados, um objetivo específico que ela quer alcançar e a descrição do fluxo atual (de entrevistas ou observação), para revelar onde está o atrito real antes de propor uma solução.
+- Quando o pedido mencionar jornada do usuário, user journey, AS-IS e TO-BE ou mapa de atrito.
+
+## Quando NÃO usar
+
+- Para escrever a funcionalidade individual que resolve um trecho dessa jornada (use doc-user-story).
+- Para desenhar as telas que implementam o fluxo (use doc-wireframe).
 
 ## Metadados
 
@@ -108,6 +127,42 @@ Rules:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Mapear diretamente a jornada TO-BE (como o fluxo deveria ser) sem antes documentar a jornada AS-IS, produzindo uma visão desconectada do problema real que o usuário enfrenta hoje.
+**Comportamento correto ✅:** Sempre mapear a jornada AS-IS primeiro, baseada em entrevistas ou observação real, e só depois propor a TO-BE a partir das oportunidades identificadas na AS-IS.
+
+**Anti-padrão ❌:** Descrever o ponto de atrito de forma genérica, como "o processo é complexo", sem explicar o que exatamente torna aquela etapa mais difícil do que deveria ser.
+**Comportamento correto ✅:** Descrever o atrito com contexto específico e, quando possível, frequência ou tempo perdido, por exemplo "o usuário precisa alternar entre 3 abas para cruzar os dados necessários, gastando em média 4 minutos".
+
+**Anti-padrão ❌:** Inventar emoções por etapa sem dado de pesquisa que as sustente, apresentando como fato o que é apenas suposição do time.
+**Comportamento correto ✅:** Basear a emoção em dado real (citação de entrevista, escala de esforço, NPS por etapa) e, quando não houver dado disponível, marcar explicitamente a emoção como estimada.
+
+## Exemplo prático
+
+**Contexto:** Uma plataforma de agendamento de manutenção veicular quer mapear a jornada AS-IS de um motorista de aplicativo antes de propor o fluxo digital de agendamento.
+
+**Input de exemplo:**
+- `persona`: Roberto, motorista de aplicativo, 41 anos, depende do carro para trabalhar e evita perder dias de faturamento
+- `objetivo_jornada`: agendar uma revisão preventiva de 10 mil km sem perder um dia inteiro de corridas
+- `fluxo_atual`: Roberto liga para 3 oficinas diferentes perguntando preço e disponibilidade, anota em um papel, decide por telefone qual oficina escolher e leva o carro sem nenhuma confirmação por escrito
+- `dados_emocionais`: entrevista, "eu nunca sei se o preço que combinei por telefone é o mesmo que vou pagar lá"
+
+**Trecho do output esperado:**
+
+2. TABELA DE JORNADA AS-IS
+
+| Etapa | Ação | Pensamento | Emoção | Ponto de atrito | Oportunidade |
+|---|---|---|---|---|---|
+| Cotação por telefone | Liga para 3 oficinas perguntando preço e horário disponível | "Preciso achar a mais barata sem perder o dia todo ligando" | 😕 Confuso | Cada ligação demora em média 8 minutos e as respostas não são comparáveis entre si | Permitir comparar preço e horário das oficinas parceiras em uma única tela |
+| Confirmação no balcão | Chega na oficina e o valor informado no balcão é diferente do combinado por telefone | "Eu tinha certeza que era outro valor" | 😤 Frustrado | Ausência de registro escrito do orçamento combinado por telefone | Enviar orçamento por mensagem com valor fixo válido por 48 horas |
+
+5. TOP 3 ATRITOS POR IMPACTO
+
+| Atrito | Frequência | Severidade | Impacto de negócio |
+|---|---|---|---|
+| Divergência entre preço combinado por telefone e preço cobrado no balcão | Alta, relatada por 6 de 8 motoristas entrevistados | Alta | Gera desistência da revisão e perda de confiança na oficina parceira |
 
 ## Critério de sucesso
 
