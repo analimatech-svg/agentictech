@@ -720,11 +720,11 @@ const S = [
    gh:'packages/skills-catalog/skills/docs/doc-architecture/SKILL.md'},
 
   {id:'doc-security',        slug:'skills/docs/doc-security',        title:'Security Doc',    cat:'docs', phase:'Fase 4', level:'Praticante',
-   desc:'Modelo de ameaças OWASP Top 10, superfície de ataque, classificação de dados e controles de segurança por camada — antes de uma linha de código.',
+   desc:'Modelo de ameaças avaliado contra o OWASP Top 10, superfície de ataque, classificação de dados e controles de segurança por camada — antes de uma linha de código.',
    obj:'Garantir que decisões de segurança sejam tomadas na arquitetura, não corrigidas no Validator.',
    inputs:['Documento de arquitetura','Classificação dos dados manipulados (PII, sensível, público)'],
-   outputs:['Modelo de ameaças OWASP Top 10 por fluxo de dado','Controles de segurança por camada'],
-   crit:['OWASP Top 10 aplicado às ameaças relevantes do sistema','Classificação de dados documentada','Controles mapeados a cada ameaça identificada'],
+   outputs:['Modelo de ameaças com probabilidade, impacto e controle por ameaça avaliada contra o OWASP Top 10','Controles de segurança por camada'],
+   crit:['Pelo menos 3 categorias relevantes do OWASP Top 10 avaliadas com controle implementado','Classificação de dados documentada','Controles mapeados a cada ameaça identificada'],
    prac:['Clean Architecture','Observabilidade','Governança'],
    gh:'packages/skills-catalog/skills/docs/doc-security/SKILL.md'},
 
