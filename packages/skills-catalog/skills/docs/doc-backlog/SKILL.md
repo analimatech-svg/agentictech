@@ -1,4 +1,23 @@
+---
+name: doc-backlog
+description: Transforma uma demanda de negócio em um backlog operacional completo e sprint-ready seguindo a hierarquia Épico, Feature, Enabler, US com cenários Gherkin e Task, publicável em Markdown ou direto em Jira, Azure DevOps, Trello, Linear ou Notion via MCP quando disponível. Use quando o usuário fornecer uma demanda em linguagem de negócio e as personas envolvidas, e precisar do backlog inteiro pronto para o time trabalhar, com sprint allocation sugerido quando a capacidade do time for informada. Também aciona em 'quebrar demanda em backlog', 'gerar épicos e features', 'backlog sprint-ready'. NÃO use para decompor apenas em Épicos e Features de alto nível sem detalhar até Task (isso é doc-work-breakdown) nem para refinar uma única história já identificada (isso é doc-user-story).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Backlog Estruturado
+
+## Quando usar
+
+- Quando o usuário fornecer uma demanda em linguagem de negócio e as personas envolvidas, e precisar do backlog inteiro pronto para o time trabalhar, com sprint allocation sugerido quando a capacidade do time for informada.
+- Também aciona em pedidos como "quebrar demanda em backlog", "gerar épicos e features" ou "backlog sprint-ready".
+
+## Quando NÃO usar
+
+- Para decompor apenas em Épicos e Features de alto nível sem detalhar até Task (isso é a skill doc-work-breakdown).
+- Para refinar uma única história já identificada (isso é a skill doc-user-story).
 
 ## Metadados
 
@@ -215,6 +234,7 @@ BLOCKING RULES:
 - BLOCKED if: the out-of-scope section is absent.
 - BLOCKED if: any Task is estimated at more than 3 days without a split into smaller tasks.
 - BLOCKED if: the persona in any US is generic ("a user", "an admin") without a named persona from discovery.
+- MUST-HAVE-PER-EPIC EXCEPTION: each Epic should have at least one Must Have US, since an Epic with zero Must Have stories usually signals its value is not yet well understood. However, do not force a Should Have story into Must Have just to satisfy this expectation — some Epics genuinely have their value spread evenly across several Should Have stories with no single story being individually indispensable to ship. When that is the case, state explicitly in the Epic's Business objective why no single US is a hard blocker, instead of arbitrarily promoting one.
 
 MCP ADAPTER (detect available MCPs — offer push, never force):
 After generating the Markdown document, check which MCPs are available in the environment:
@@ -228,13 +248,62 @@ The Markdown document is always generated first and is the primary output. MCP p
 Write in the language of the input.
 ```
 
+## Anti-padrões
+
+**Anti-padrão ❌:** Definir o critério de sucesso de um Épico como "o código está implantado" ou "a funcionalidade foi entregue", em vez de um resultado de negócio observável.
+**Comportamento correto ✅:** Escrever o critério de sucesso do Épico em linguagem de negócio, verificável por um stakeholder não técnico (ex: "consultores publicam skills sem depender de engenharia").
+
+**Anti-padrão ❌:** Disfarçar um Enabler de infraestrutura ou spike técnico como se fosse uma Feature com valor direto ao usuário, escondendo trabalho técnico dentro do backlog de valor.
+**Comportamento correto ✅:** Marcar todo Enabler explicitamente com seu tipo (Spike, Infra, Refactoring, API Research) e referenciar a Feature que ele desbloqueia, deixando visível o que é habilitador e o que é valor de usuário.
+
+**Anti-padrão ❌:** Escrever uma US com persona genérica ("um usuário", "um admin") e benefício que apenas repete a ação, como "quero fazer login para poder logar".
+**Comportamento correto ✅:** Usar a persona nomeada vinda do discovery e um benefício que explica por que a pessoa se importa com aquela ação, com no mínimo dois cenários Gherkin verificáveis.
+
+**Anti-padrão ❌:** Promover arbitrariamente uma US "Should Have" para "Must Have" só para o Épico ter pelo menos uma prioridade máxima, quando na prática nenhuma história isolada é indispensável para o lançamento.
+**Comportamento correto ✅:** Quando o valor do Épico está genuinamente distribuído entre várias USs sem nenhuma indispensável isoladamente, declarar isso explicitamente no objetivo de negócio do Épico, em vez de forçar uma prioridade Must Have artificial.
+
+## Exemplo prático
+
+**Contexto:** Uma plataforma de cursos online quer transformar a demanda "instrutores precisam emitir certificado automático quando o aluno conclui o curso" em um backlog pronto para o time de engenharia.
+
+**Input de exemplo:**
+- `demanda`: instrutores precisam que o certificado de conclusão seja emitido automaticamente assim que o aluno completa 100% das aulas, sem precisar solicitar manualmente ao suporte
+- `personas`: ["Marcos, instrutor de curso de excel avançado", "Bia, aluna que estuda à noite"]
+- `capacidade_sprint`: 2 devs, sprints de 2 semanas, cerca de 16 story points por sprint
+- `ferramenta_alvo`: markdown
+
+**Trecho do output esperado:**
+```markdown
+### EP-003: Emissão automática de certificados
+
+**Business objective:** eliminar a dependência do suporte para gerar certificados de conclusão
+**Success criterion:** 100% dos alunos que concluem um curso recebem o certificado em até 5 minutos, sem chamado ao suporte
+
+#### FT-011: Emissão automática ao concluir o curso
+
+**Who benefits and how:** Bia recebe o certificado automaticamente assim que assiste à última aula, sem precisar pedir ao suporte
+**Completion criterion:** aluno visualiza o link de download do certificado na tela de conclusão do curso
+
+**US-027: Receber certificado ao concluir o curso**
+
+Como Bia, aluna que estuda à noite, quero receber meu certificado assim que terminar a última aula, para comprovar a conclusão do curso sem depender do suporte.
+
+```gherkin
+Scenario 1: Conclusão de todas as aulas gera certificado
+Given Bia assistiu 100% das aulas do curso "Excel Avançado"
+When o sistema registra a conclusão da última aula
+Then um certificado em PDF é gerado com o nome de Bia e a data de conclusão
+And o link de download aparece na tela de conclusão do curso
+```
+```
+
 ## Critério de sucesso
 
 - [ ] Cada Épico tem critério de sucesso de negócio — não técnico ("o código está implantado" não é critério de sucesso)
 - [ ] Cada Feature tem declaração de valor ao usuário: quem se beneficia e como, observável sem acessar o código
 - [ ] Cada Enabler referencia explicitamente a Feature que desbloqueia e seu tipo (Spike / Infra / Refactoring / API Research)
 - [ ] Cada US tem pelo menos 2 cenários Gherkin com critérios automatizáveis e persona nomeada
-- [ ] Cada US tem prioridade MoSCoW — ao menos 1 "Must Have" por Épico
+- [ ] Cada US tem prioridade MoSCoW — ao menos 1 "Must Have" por Épico, OU, quando o valor do Épico está genuinamente distribuído entre várias USs "Should Have" sem nenhuma indispensável isoladamente, isso está declarado explicitamente no objetivo de negócio do Épico em vez de promover uma US arbitrariamente
 - [ ] Cada Task começa com verbo no imperativo e cabe em 1 a 3 dias
 - [ ] A seção "Fora do escopo" tem pelo menos um item com motivo explícito
 - [ ] O output inclui seção de mapeamento para a ferramenta quando `ferramenta_alvo` foi especificado

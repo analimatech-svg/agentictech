@@ -1,4 +1,23 @@
+---
+name: doc-status-report
+description: Gera um relatório de status que comunica o estado real do projeto com precisão e sem ambiguidade, produzido na abertura do projeto como baseline e periodicamente durante o monitoramento, classificando o status geral em Verde, Amarelo ou Vermelho apenas quando existe um critério objetivo de classificação, além de listar o que foi concluído, o que está em andamento, impedimentos ativos com owner e prazo, e os próximos marcos com data ou condição de acionamento. Use quando for preciso comunicar o andamento de um projeto ou sprint já em execução para equipe técnica, gestão ou cliente, a partir do estado atual, impedimentos e próximos marcos coletados no ciclo. Também aciona em 'status report', 'relatório de status', 'RAG do projeto', 'como está o andamento'. NÃO use para planejar o que o time vai entregar no próximo ciclo (isso é doc-sprint-plan) nem para consolidar resultado de execução de testes (isso é doc-test-report).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "2.0.0"
+---
+
 # Skill: Status Report
+
+## Quando usar
+
+- Quando for preciso comunicar o andamento de um projeto ou sprint já em execução para equipe técnica, gestão ou cliente, a partir do estado atual, dos impedimentos e dos próximos marcos coletados no ciclo.
+- Quando o pedido mencionar status report, relatório de status, RAG do projeto ou "como está o andamento".
+
+## Quando NÃO usar
+
+- Para planejar o que o time vai entregar no próximo ciclo (use doc-sprint-plan).
+- Para consolidar o resultado da execução de testes (use doc-test-report).
 
 ## Metadados
 
@@ -114,6 +133,39 @@ Rules:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Classificar o status como Verde ou Amarelo com base em percepção subjetiva ("as coisas estão indo bem"), sem citar um fato específico que sustente a classificação.
+**Comportamento correto ✅:** Justificar o indicador RAG com pelo menos um fato objetivo e verificável, como um impedimento ativo com prazo, um marco atrasado ou a ausência de riscos de alto impacto.
+
+**Anti-padrão ❌:** Omitir a seção de impedimentos quando não há nenhum bloqueio ativo, deixando dúvida se a informação foi esquecida ou se de fato não existe impedimento.
+**Comportamento correto ✅:** Manter a seção de impedimentos sempre presente no relatório, registrando explicitamente "Sem impedimentos ativos neste ciclo" quando a lista está vazia.
+
+**Anti-padrão ❌:** Manter um item "em andamento" travado no mesmo percentual de conclusão por várias semanas seguidas sem sinalizar risco, tratando isso como progresso normal.
+**Comportamento correto ✅:** Sinalizar como item de atenção quando o percentual de conclusão fica estagnado por múltiplos ciclos, indicando possível bloqueio oculto ou aumento de escopo não documentado.
+
+## Exemplo prático
+
+**Contexto:** Uma rede de colégios está migrando o sistema de matrícula escolar para uma nova plataforma e precisa de um relatório semanal de status para a diretoria, que não acompanha detalhes técnicos.
+
+**Input de exemplo:**
+- `estado_atual`: Migração de dados de 3.200 alunos concluída e validada (Squad Dados). Tela de matrícula online em homologação (Squad Frontend)
+- `impedimentos`: Aguardando liberação de acesso ao servidor de produção do órgão regulador, owner Camila (Infra), prazo esperado 2026-08-20, risco de atrasar o piloto se não resolvido até essa data
+- `proximos_marcos`: Piloto com 2 escolas em 2026-08-25, responsável Rafael
+- `publico_alvo`: gestão
+
+**Trecho do output esperado:**
+
+2. STATUS GERAL
+
+🟡 Amarelo. A migração de dados foi concluída no prazo, mas o acesso ao servidor de produção do órgão regulador ainda não foi liberado (ticket ENV-08, owner Camila). Existe folga de 5 dias antes do piloto, e o risco está contido se o acesso for liberado até 2026-08-20.
+
+5. IMPEDIMENTOS
+
+| Impedimento | Owner | Prazo de resolução esperado | Impacto se não resolvido |
+|---|---|---|---|
+| Acesso ao servidor de produção do órgão regulador não liberado | Camila (Infra) | 2026-08-20 | Piloto com as 2 escolas em 2026-08-25 fica em risco, com possível adiamento de 5 dias |
 
 ## Critério de sucesso
 

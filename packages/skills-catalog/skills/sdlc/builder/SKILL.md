@@ -1,4 +1,23 @@
+---
+name: builder
+description: Implementa o código do módulo ou funcionalidade seguindo a arquitetura definida, os ADRs aprovados e os critérios de aceite em Gherkin, entregando código organizado em camadas, testes unitários e de integração, documentação inline apenas onde o porquê não é óbvio, changelog atualizado e pontos de observabilidade instrumentados. Use quando o documento de arquitetura, os ADRs e as User Stories com critérios Gherkin já estiverem aprovados e for hora de escrever o código de um bounded context ou caso de uso específico, respeitando SOLID e Clean Architecture. Também aciona em 'implementar módulo', 'escrever código', 'gerar testes unitários', 'atualizar changelog'. NÃO use para tomar decisões arquiteturais novas (isso é papel da skill architecture, que vem antes) nem para validar ou testar o que já foi implementado (isso é papel da skill validator, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Builder
+
+## Quando usar
+
+- Quando o documento de arquitetura, os ADRs e as User Stories com critérios Gherkin já estão aprovados e é hora de escrever o código de um bounded context ou caso de uso específico, respeitando SOLID e Clean Architecture.
+- Também aciona em pedidos como "implementar módulo", "escrever código", "gerar testes unitários" ou "atualizar changelog".
+
+## Quando NÃO usar
+
+- Para tomar decisões arquiteturais novas: isso é papel da skill architecture, que vem antes.
+- Para validar ou testar o que já foi implementado: isso é papel da skill validator, que vem depois.
 
 ## Metadados
 
@@ -77,6 +96,54 @@ BLOCKING RULES (apply before returning the implementation):
 Deliver: code files with full implementation, test files, updated CHANGELOG.md, and any required configuration.
 Write comments and documentation in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Importar diretamente um cliente de infraestrutura (ORM, cliente HTTP, driver de banco) dentro de uma classe ou caso de uso da camada de domínio, quebrando a direção de dependências da Clean Architecture.
+**Comportamento correto ✅:** Fazer o domínio depender apenas de interfaces (ex: `ISessionRepository`), com a implementação concreta vivendo na camada de infraestrutura e sendo injetada de fora para dentro.
+
+**Anti-padrão ❌:** Implementar o módulo sem receber um `contexto_modulo` específico quando o documento de arquitetura cobre mais de um bounded context, produzindo código especulativo que mistura responsabilidades de contextos diferentes.
+**Comportamento correto ✅:** Exigir a definição do bounded context e do caso de uso da iteração antes de começar a implementação, perguntando explicitamente qual escopo deve ser construído agora.
+
+**Anti-padrão ❌:** Entregar a implementação sem atualizar o CHANGELOG.md ou sem testes que cubram os cenários Gherkin correspondentes, quebrando a rastreabilidade entre requisito e código.
+**Comportamento correto ✅:** Atualizar o CHANGELOG.md a cada iteração com as seções de adicionado, alterado, corrigido e removido, e escrever pelo menos um teste por cenário Gherkin implementado, nomeando o teste de forma a refletir o cenário coberto.
+
+## Exemplo prático
+
+**Contexto:** Uma plataforma de emissão de notas fiscais para prestadores de serviço autônomos tem a arquitetura e os ADRs aprovados, e precisa implementar o caso de uso de emissão de nota após a confirmação de um pagamento.
+
+**Input de exemplo:**
+- `documento_arquitetura`: "NotaFiscalContext depende apenas de interfaces de infraestrutura, nunca de implementações concretas..."
+- `user_stories_gherkin`: ["Dado um pagamento confirmado, quando o prestador solicita a emissão, então a nota fiscal é gerada com status 'emitida'"]
+- `adrs`: ["ADR-001: Emissão de nota fiscal via fila assíncrona, não chamada síncrona à Receita"]
+- `stack_tecnologica`: ["TypeScript", "NestJS", "PostgreSQL"]
+- `contexto_modulo`: "NotaFiscalContext, caso de uso EmitirNotaFiscal"
+
+**Trecho do output esperado:**
+
+```typescript
+// domain/use-cases/emitir-nota-fiscal.use-case.ts
+export class EmitirNotaFiscalUseCase {
+  constructor(
+    private readonly notaFiscalRepository: INotaFiscalRepository,
+    private readonly filaEmissao: IFilaEmissaoNotaFiscal,
+  ) {}
+
+  async executar(pagamentoId: string): Promise<void> {
+    logger.info('emitir_nota_fiscal.iniciado', { pagamentoId });
+    const nota = NotaFiscal.criar(pagamentoId);
+    await this.notaFiscalRepository.salvar(nota);
+    await this.filaEmissao.publicar(nota.id);
+    logger.info('emitir_nota_fiscal.concluido', { notaId: nota.id });
+  }
+}
+```
+
+## CHANGELOG.md
+
+### Adicionado
+- Caso de uso `EmitirNotaFiscalUseCase` com emissão assíncrona via fila, conforme ADR-001
+- Teste de integração cobrindo o cenário "pagamento confirmado gera nota fiscal emitida"
 
 ## Critério de sucesso
 

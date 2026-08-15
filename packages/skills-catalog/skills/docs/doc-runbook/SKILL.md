@@ -1,4 +1,23 @@
+---
+name: doc-runbook
+description: Gera um runbook operacional para uma tarefa recorrente, com propósito, pré-requisitos, passos numerados com comando exato e saída esperada em cada etapa, critérios de decisão objetivos e contatos de escalonamento com nome, canal e horário, de forma que qualquer membro do time consiga executar a tarefa sem conhecimento prévio do sistema. Use na fase de Monitor quando houver `tarefa_operacional`, `stack_infra` e `contatos_escalonamento` definidos, para documentar rotinas como backup, restart de serviço ou deploy manual. Também aciona em 'runbook operacional', 'procedimento operacional', 'passo a passo de operação', 'documentar tarefa recorrente'. NÃO use especificamente para o procedimento de reversão de um deploy com falha (isso é doc-rollback-plan, mais específico) nem para analisar um incidente já ocorrido, que é doc-postmortem.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Runbook Operacional
+
+## Quando usar
+
+- Na fase de Monitor, quando houver a tarefa operacional, a stack de infraestrutura e os contatos de escalonamento definidos, para documentar rotinas como backup, restart de serviço ou deploy manual.
+- Também aciona em pedidos como "runbook operacional", "procedimento operacional", "passo a passo de operação" ou "documentar tarefa recorrente".
+
+## Quando NÃO usar
+
+- Especificamente para o procedimento de reversão de um deploy com falha (use doc-rollback-plan, mais específico).
+- Para analisar um incidente já ocorrido (use doc-postmortem).
 
 ## Metadados
 
@@ -51,6 +70,42 @@ Context:
 - Prerequisites: {pre_requisitos}
 
 Language: Brazilian Portuguese
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Descrever um passo como "reiniciar o serviço se necessário", sem o comando exato nem a saída esperada, obrigando quem executa a adivinhar o que fazer.
+**Comportamento correto ✅:** Especificar a ação, o comando exato ou interação de interface e a saída esperada em cada passo, como exige a estrutura numerada do runbook.
+
+**Anti-padrão ❌:** Deixar um ponto de decisão com critério subjetivo, como "avalie se necessário reiniciar o banco antes de continuar".
+**Comportamento correto ✅:** Definir critério objetivo e mensurável para cada decisão, como "se o código de saída for diferente de zero, ir para o passo 5".
+
+**Anti-padrão ❌:** Listar contato de escalonamento apenas com o nome, sem canal de comunicação nem horário de disponibilidade, deixando quem executa sem saber como ou quando acionar.
+**Comportamento correto ✅:** Registrar cada contato de escalonamento com nome, papel, canal de contato e horário de disponibilidade, em tabela.
+
+## Exemplo prático
+
+**Contexto:** o time de operações de um aplicativo de edição de fotos por IA precisa de um runbook para o restart manual do worker que processa a fila de renderização quando ela trava.
+
+**Input de exemplo:**
+- `tarefa_operacional`: "Restart do worker de renderização de imagens quando a fila SQS ultrapassa 500 mensagens pendentes por mais de 10 minutos"
+- `stack_infra`: "AWS ECS, SQS, Redis para cache de sessão"
+- `contatos_escalonamento`: "Diego Prado, SRE, Slack #incidentes, disponível das 9h às 18h"
+- `pre_requisitos`: "Acesso ao console AWS com permissão ecs:UpdateService"
+
+**Trecho do output esperado:**
+```
+## Passo a passo
+
+1. Verificar o tamanho da fila: aws sqs get-queue-attributes --queue-url <url> --attribute-names ApproximateNumberOfMessages. Saída esperada: um número. Se maior que 500, prosseguir.
+2. Reiniciar o serviço no ECS: aws ecs update-service --cluster producao --service worker-renderizacao --force-new-deployment. Saída esperada: JSON confirmando o novo deployment com status PRIMARY.
+3. Se o código de saída do comando for diferente de zero, ir para o passo 5, escalonamento.
+
+## Contatos de escalonamento
+
+| Nome | Papel | Canal | Horário |
+|---|---|---|---|
+| Diego Prado | SRE | Slack #incidentes | 9h às 18h |
 ```
 
 ## Critério de sucesso

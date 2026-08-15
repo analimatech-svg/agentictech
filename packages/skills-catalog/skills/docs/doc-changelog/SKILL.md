@@ -1,4 +1,23 @@
+---
+name: doc-changelog
+description: Gera o changelog de uma release seguindo o padrão Keep a Changelog, com linguagem acessível a não técnicos e versionamento SemVer, a partir de uma lista de commits no formato Conventional Commits, da versão anterior, da versão atual e da data de publicação. Use quando o usuário estiver preparando uma release e precisar transformar commits técnicos (feat, fix, chore, refactor) nas seções Added, Changed, Deprecated, Removed, Fixed e Security, com link de comparação de versões quando aplicável. Também aciona em 'gerar changelog', 'notas da release', 'Keep a Changelog', 'CHANGELOG.md'. NÃO use para escrever notas de release voltadas ao usuário final com tom de marketing (isso é a skill doc-release-notes) nem para planejar a sequência de passos do deploy em si (isso é doc-deploy-plan).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.1.0
+---
+
 # Skill: Changelog de Release
+
+## Quando usar
+
+- Quando o usuário estiver preparando uma release e precisar transformar commits técnicos (feat, fix, chore, refactor) nas seções Added, Changed, Deprecated, Removed, Fixed e Security, com link de comparação de versões quando aplicável.
+- Também aciona em pedidos como "gerar changelog", "notas da release", "Keep a Changelog" ou "CHANGELOG.md".
+
+## Quando NÃO usar
+
+- Para escrever notas de release voltadas ao usuário final com tom de marketing (isso é a skill doc-release-notes).
+- Para planejar a sequência de passos do deploy em si (isso é a skill doc-deploy-plan).
 
 ## Metadados
 
@@ -46,6 +65,44 @@ Rules:
 - Each entry starts with a verb in the past tense (ex: Adicionado, Corrigido, Removido)
 
 Language: Brazilian Portuguese
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Copiar a mensagem literal do commit técnico ("fix: null pointer em auth.service.ts linha 42") direto para o changelog, sem reescrever em linguagem acessível.
+**Comportamento correto ✅:** Reescrever cada entrada em linguagem simples, do ponto de vista de quem usa o produto, removendo hash de commit, nome de branch e jargão interno.
+
+**Anti-padrão ❌:** Manter todas as seções do padrão Keep a Changelog visíveis mesmo quando não há nenhuma entrada, exibindo "Deprecated: nenhuma mudança" ou similar.
+**Comportamento correto ✅:** Omitir por completo qualquer seção que não tenha entradas nesta release, mostrando apenas as seções realmente preenchidas.
+
+**Anti-padrão ❌:** Registrar uma correção que também tem implicação de segurança apenas na seção Fixed, sem destacá-la na seção Security.
+**Comportamento correto ✅:** Duplicar ou realocar mudanças com impacto em segurança para a seção Security, mesmo quando também representam uma correção de bug.
+
+## Exemplo prático
+
+**Contexto:** Um CRM voltado para imobiliárias está fechando a release 2.3.0, que inclui exportação de leads em CSV e uma correção de falha de autorização.
+
+**Input de exemplo:**
+- `lista_commits`: ["feat(leads): adiciona exportação de leads em CSV", "fix(auth): corrige vazamento de leads de outra imobiliária via endpoint de busca", "chore(deps): atualiza dependência de geração de PDF", "refactor(dashboard): reorganiza componentes do painel de metas"]
+- `versao_anterior`: 2.2.4
+- `versao_atual`: 2.3.0
+- `data_release`: 2026-08-13
+- `nome_produto`: ImobCRM
+
+**Trecho do output esperado:**
+```markdown
+## [2.3.0] - 2026-08-13
+
+### Added
+- Adicionada exportação de leads em formato CSV direto da lista de leads.
+
+### Fixed
+- Corrigido erro que fazia o painel de metas exibir dados desatualizados após reorganização do layout.
+
+### Security
+- Corrigida falha que permitia que uma imobiliária visualizasse leads pertencentes a outra imobiliária ao usar o endpoint de busca.
+
+[2.3.0]: https://github.com/imobcrm/imobcrm/compare/v2.2.4...v2.3.0
 ```
 
 ## Critério de sucesso

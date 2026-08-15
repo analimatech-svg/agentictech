@@ -1,4 +1,23 @@
+---
+name: doc-architecture
+description: Documenta a arquitetura técnica de um sistema existente, já em produção ou em desenvolvimento avançado, que nunca foi formalmente documentado, funcionando como skill de auditoria e reverse-engineering arquitetural e não de design de sistema novo, gerando `docs/existing-architecture.md` a partir de requisitos, stack tecnológica, contexto de negócio e ADRs já registrados. Use quando o usuário precisar de uma visão geral com diagrama de componentes, responsabilidades, fluxo de dados principal, dependências externas e trade-offs de um sistema que já roda em produção. Também aciona em 'documentar arquitetura existente', 'reverse engineering arquitetural', 'auditoria de arquitetura'. NÃO use para projetar a arquitetura de um sistema novo (isso é a skill `sdlc/architecture`) nem para registrar uma decisão pontual (isso é doc-adr).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Arquitetura Técnica
+
+## Quando usar
+
+- Quando o usuário precisar de uma visão geral com diagrama de componentes, responsabilidades, fluxo de dados principal, dependências externas e trade-offs de um sistema que já roda em produção.
+- Também aciona em pedidos como "documentar arquitetura existente", "reverse engineering arquitetural" ou "auditoria de arquitetura".
+
+## Quando NÃO usar
+
+- Para projetar a arquitetura de um sistema novo (isso é a skill `sdlc/architecture`).
+- Para registrar uma decisão pontual de arquitetura (isso é a skill doc-adr).
 
 ## Metadados
 
@@ -60,6 +79,45 @@ Structure:
 Apply Clean Architecture, DDD and Event-Driven principles where applicable. Reference existing ADRs when relevant.
 
 Language: Brazilian Portuguese
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Descrever a arquitetura sem nenhum diagrama de componentes, apenas com parágrafos de texto corrido explicando o sistema.
+**Comportamento correto ✅:** Produzir sempre um diagrama de componentes, em ASCII ou referência a ferramenta como Mermaid ou C4 Model, com cada componente e sua responsabilidade em uma caixa.
+
+**Anti-padrão ❌:** Atribuir a um único componente múltiplas responsabilidades não relacionadas, como "processa pagamento, envia notificação e gera relatório".
+**Comportamento correto ✅:** Definir uma responsabilidade única e bem delimitada para cada componente, seguindo o princípio da responsabilidade única, mesmo que isso exija dividir o componente em partes menores no documento.
+
+**Anti-padrão ❌:** Documentar a arquitetura ideal que a equipe gostaria de ter, em vez do sistema que realmente está em produção hoje.
+**Comportamento correto ✅:** Auditar e registrar a arquitetura real do sistema existente, incluindo dívidas técnicas e trade-offs assumidos, já que esta skill é de reverse-engineering e não de design de sistema novo.
+
+## Exemplo prático
+
+**Contexto:** Uma transportadora tem um sistema de rastreamento de encomendas que já opera em produção há três anos, sem nenhuma documentação de arquitetura formal, e quer auditar o desenho atual antes de planejar uma migração de banco de dados.
+
+**Input de exemplo:**
+- `requisitos`: rastrear encomendas em tempo real, notificar o destinatário a cada mudança de status e permitir consulta pública por código de rastreio
+- `stack_tecnologica`: API em Java Spring Boot, banco PostgreSQL, fila RabbitMQ para eventos de status, front-end público em React
+- `contexto_negocio`: domínio de logística, entidades principais são Encomenda, Rota e EventoDeRastreio
+- `adrs_existentes`: nenhum ADR foi registrado até hoje
+- `restricoes`: consulta pública precisa responder em menos de 500ms
+
+**Trecho do output esperado:**
+```markdown
+## 2. COMPONENT DIAGRAM
+[App React] --> [API Gateway] --> [Serviço de Rastreamento (Spring Boot)]
+[Serviço de Rastreamento] --> [PostgreSQL]
+[Serviço de Rastreamento] --> [RabbitMQ] --> [Worker de Notificação]
+
+## 3. COMPONENTS
+### Serviço de Rastreamento
+- Responsabilidade: expor consulta pública de status de encomenda e registrar eventos de rastreio
+- Tecnologia: Java 17, Spring Boot 3
+- Interfaces: expõe REST `/tracking/{codigo}`; consome eventos de rota publicados pelo sistema de logística de transporte
+
+## 7. TRADE-OFFS
+- Consistência vs. disponibilidade: eventos de rastreio são processados de forma assíncrona via RabbitMQ, então a consulta pública pode exibir o penúltimo status por alguns segundos em troca de não bloquear a escrita durante picos de tráfego
 ```
 
 ## Critério de sucesso

@@ -1,4 +1,23 @@
+---
+name: design
+description: Cria fluxos funcionais e jornadas de usuário a partir do relatório de discovery e das personas definidas, organizando User Stories em jornadas coerentes com critérios de aceite em prosa, descrição das telas principais, log de decisões de UX com justificativa e alternativas, glossário funcional expandido e recomendações para a fase de arquitetura. Use quando o discovery e as personas já estiverem prontos e for hora de definir o que será construído e para quem, sem prescrever como implementar, servindo de contrato entre produto, design e engenharia. Também aciona em 'jornada de usuário', 'User Story', 'critério de aceite', 'design funcional'. NÃO use para aprofundar o entendimento do problema ou validar hipóteses (isso é papel da skill discovery, que vem antes) nem para definir arquitetura técnica, ADRs ou stack (isso é papel da skill architecture, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.1.0
+---
+
 # Skill: Design
+
+## Quando usar
+
+- Quando o discovery e as personas já estão prontos e é hora de definir o que será construído e para quem, sem prescrever como implementar, servindo de contrato entre produto, design e engenharia.
+- Também aciona em pedidos como "jornada de usuário", "User Story", "critério de aceite" ou "design funcional".
+
+## Quando NÃO usar
+
+- Para aprofundar o entendimento do problema ou validar hipóteses: isso é papel da skill discovery, que vem antes.
+- Para definir arquitetura técnica, ADRs ou stack: isso é papel da skill architecture, que vem depois.
 
 ## Metadados
 
@@ -108,6 +127,43 @@ BLOCKING RULES:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Escrever User Stories com "como usuário, quero..." em vez de referenciar a persona específica definida no Discovery, tornando o benefício genérico e não observável.
+**Comportamento correto ✅:** Nomear a persona real em cada User Story e descrever um benefício que ela consegue perceber sem acessar detalhes internos do sistema, como tempo economizado ou etapa eliminada.
+
+**Anti-padrão ❌:** Registrar critérios de aceite subjetivos como "a tela deve ser intuitiva" ou "fácil de usar", que não podem ser verificados por um stakeholder não técnico.
+**Comportamento correto ✅:** Descrever condições objetivas e observáveis, como quais elementos aparecem na tela, em que ordem e como o estado muda após a ação do usuário.
+
+**Anti-padrão ❌:** Tomar uma decisão de UX relevante (como agrupar por cliente em vez de por data) sem registrar a justificativa nem a alternativa considerada no log de decisões.
+**Comportamento correto ✅:** Documentar toda decisão de UX no log com a razão, a alternativa descartada e o risco caso a escolha se mostre errada, permitindo revisão futura com base em dados.
+
+## Exemplo prático
+
+**Contexto:** Uma rede de clínicas veterinárias já concluiu o discovery de um aplicativo de agendamento e precisa transformar os achados em jornadas e User Stories para a tutora de pet que agenda consultas de rotina.
+
+**Input de exemplo:**
+- `relatorio_discovery`: "Tutoras esquecem a data da próxima vacina do pet porque o lembrete só chega por email, que a maioria não checa com frequência..."
+- `personas`: ["Tutora Recorrente: tutora que já é cliente da clínica, agenda consultas de rotina e vacinas para mais de um pet"]
+- `fluxos_priorizados`: ["Agendar consulta de vacina"]
+- `design_system`: "Design system interno PetCare UI"
+
+**Trecho do output esperado:**
+
+## 2. User Stories
+
+Como Tutora Recorrente, quero ver a data da próxima vacina de cada um dos meus pets na tela inicial, para que eu não precise abrir o histórico de cada animal separadamente para descobrir se algo está vencendo.
+
+## 3. Critérios de aceite
+
+A tela inicial exibe um cartão por pet cadastrado com o nome da próxima vacina e a data prevista. Pets com vacina vencida nos próximos 7 dias aparecem com destaque visual (ex: borda laranja). Ao tocar no cartão, a tutora vai direto para a tela de agendamento já com o pet e o serviço pré-selecionados.
+
+## 5. Log de decisões de UX
+
+| Decisão | Justificativa | Alternativa considerada | Risco se errado |
+|---|---|---|---|
+| Mostrar vacinas na tela inicial, agrupadas por pet | Discovery apontou que tutoras com mais de um pet perdem a noção de qual animal está com vacina vencida | Enviar apenas notificação push | Tutoras que não usam push como canal principal continuariam perdendo o prazo |
 
 ## Critério de sucesso
 

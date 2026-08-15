@@ -1,4 +1,23 @@
+---
+name: doc-sprint-plan
+description: Transforma um backlog priorizado de tasks em um plano de sprint concreto e executável, calculando capacidade real do time em person-days, definindo sprint goal orientado a resultado de negócio, Definition of Done técnica e funcional, riscos e dependências que podem bloquear a entrega, e itens explicitamente diferidos para o próximo ciclo. Use quando já existir um backlog priorizado (por exemplo, saída do doc-work-breakdown) com estimativas e for necessário comprometer o time com um sprint específico, informando membros do time com disponibilidade em dias e a duração do sprint. Também aciona em 'plano de sprint', 'sprint planning', 'capacidade do time', 'sprint goal'. NÃO use para quebrar um objetivo de negócio em épicos, features e tasks (isso é doc-work-breakdown) nem para relatar o andamento de um sprint já em execução (isso é doc-status-report).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "1.0.0"
+---
+
 # Skill: Sprint Plan (Backlog Priorizado → Plano de Sprint)
+
+## Quando usar
+
+- Quando já existir um backlog priorizado e estimado (por exemplo, saída do doc-work-breakdown) e for preciso comprometer o time com um sprint específico, informando os membros disponíveis e a duração do ciclo.
+- Quando o pedido mencionar plano de sprint, sprint planning, capacidade do time ou sprint goal.
+
+## Quando NÃO usar
+
+- Para quebrar um objetivo de negócio em épicos, features e tasks (use doc-work-breakdown).
+- Para relatar o andamento de um sprint que já está em execução (use doc-status-report).
 
 ## Metadados
 
@@ -181,6 +200,49 @@ BLOCKING RULES:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Escrever o sprint goal como uma lista de tarefas técnicas ("implementar login e configurar CI/CD") em vez de um resultado de negócio observável, deixando o time sem critério claro do que significa sucesso no ciclo.
+**Comportamento correto ✅:** Formular o sprint goal como uma frase de resultado que um stakeholder não técnico entende, no formato "ao final deste sprint, [grupo de usuário] conseguirá [resultado observável]".
+
+**Anti-padrão ❌:** Declarar a capacidade do time como "o time vai trabalhar nisso" sem calcular person-days efetivos, comprometendo mais trabalho do que o time consegue entregar de fato no período.
+**Comportamento correto ✅:** Calcular a capacidade com a fórmula explícita (dias disponíveis menos horas de cerimônias, convertidos em person-days) e aplicar um fator de folga de 10 a 15% antes de comprometer itens.
+
+**Anti-padrão ❌:** Comprometer tasks sem owner nomeado ou sem estimativa numérica, usando "time" como responsável e "TBD" como estimativa, o que impede rastrear quem responde pela entrega.
+**Comportamento correto ✅:** Garantir que cada item comprometido tenha uma pessoa nomeada, uma estimativa numérica em dias e um critério de aceite verificável antes de entrar no plano.
+
+## Exemplo prático
+
+**Contexto:** Uma fintech de crédito consignado tem o backlog do módulo de emissão de boletos priorizado pelo doc-work-breakdown e precisa comprometer o time com um sprint de duas semanas.
+
+**Input de exemplo:**
+- `backlog_priorizado`: TSK-041: Implementar geração de boleto com código de barras válido (Est: 2 dias). TSK-042: Adicionar reenvio automático de boleto vencido por e-mail (Est: 1 dia)...
+- `membros_time`: [{nome: "Fernanda", papel: "Backend", disponibilidade_dias: 9}, {nome: "Diego", papel: "Frontend", disponibilidade_dias: 8}]
+- `duracao_sprint_dias`: 10
+- `cerimônias_horas`: 8
+- `objetivo_negocio_sprint`: reduzir o tempo entre a aprovação do crédito e a emissão do primeiro boleto
+
+**Trecho do output esperado:**
+
+1. SPRINT GOAL
+Ao final deste sprint, o time de cobrança conseguirá emitir o primeiro boleto do cliente em até 5 minutos após a aprovação do crédito, sem intervenção manual.
+
+2. CAPACIDADE DO TIME
+
+| Membro | Papel | Dias disponíveis | Horas cerimônias | Person-days efetivos |
+|---|---|---|---|---|
+| Fernanda | Backend | 9 | 5 | 8,4 |
+| Diego | Frontend | 8 | 3 | 7,6 |
+| **Total** | | | | **16,0** |
+
+Capacidade ajustada por folga (85%): 13,6 person-days.
+
+3. ITENS COMPROMETIDOS
+
+| ID | Descrição | Estimativa (dias) | Owner | Critério de aceite |
+|---|---|---|---|---|
+| TSK-041 | Implementar geração de boleto com código de barras válido | 2 | Fernanda | Boleto gerado passa na validação do FEBRABAN e é aceito por 3 bancos parceiros em teste |
 
 ## Critério de sucesso
 

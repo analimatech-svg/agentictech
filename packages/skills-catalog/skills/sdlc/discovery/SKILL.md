@@ -1,4 +1,23 @@
+---
+name: discovery
+description: Aprofunda o entendimento do problema a partir do documento de visão e de entrevistas com usuários e stakeholders, validando ou invalidando hipóteses com evidência citada, fazendo emergir a linguagem ubíqua do domínio em um glossário de 5 a 15 termos e delimitando o escopo técnico, produzindo um relatório de discovery que fundamenta as decisões das fases seguintes. Use quando o documento de visão da fase Planning já existir e houver pelo menos duas entrevistas ou resumos de conversas com usuários reais para validar ou refutar as premissas iniciais do projeto. Também aciona em 'validar hipótese', 'linguagem ubíqua', 'glossário de domínio', 'relatório de discovery'. NÃO use para estruturar objetivos e escopo iniciais (isso é papel da skill planning, que vem antes) nem para desenhar jornadas de usuário e telas (isso é papel da skill design, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Discovery
+
+## Quando usar
+
+- Quando o documento de visão da fase Planning já existe e há pelo menos duas entrevistas ou resumos de conversas com usuários reais para validar ou refutar as premissas iniciais do projeto.
+- Também aciona em pedidos como "validar hipótese", "linguagem ubíqua", "glossário de domínio" ou "relatório de discovery".
+
+## Quando NÃO usar
+
+- Para estruturar objetivos e escopo iniciais: isso é papel da skill planning, que vem antes.
+- Para desenhar jornadas de usuário e telas: isso é papel da skill design, que vem depois.
 
 ## Metadados
 
@@ -113,6 +132,38 @@ BLOCKING RULES:
 
 Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Reescrever o problema do documento de visão com palavras diferentes, mas sem nenhuma informação nova vinda das entrevistas, apresentando isso como "problema validado".
+**Comportamento correto ✅:** Confrontar a premissa inicial com o que os usuários realmente disseram e reformular o problema a partir da causa raiz descoberta, mesmo que isso contrarie a hipótese original.
+
+**Anti-padrão ❌:** Montar o glossário de linguagem ubíqua com termos técnicos do time (ex: "módulo", "endpoint", "payload") em vez dos termos que os próprios usuários usam nas entrevistas.
+**Comportamento correto ✅:** Extrair cada termo do glossário diretamente da fala do usuário, citando a entrevista de origem, e definir o termo com o significado que o usuário dá a ele no dia a dia.
+
+**Anti-padrão ❌:** Marcar uma hipótese como "validada" sem citar a entrevista ou o trecho específico que sustenta essa conclusão, ou tratar hipótese invalidada como fracasso do discovery a ser escondido.
+**Comportamento correto ✅:** Vincular cada hipótese a uma evidência rastreável (número da entrevista e citação) e registrar hipóteses invalidadas com o mesmo destaque das validadas, já que ambas orientam a fase de Design.
+
+## Exemplo prático
+
+**Contexto:** Uma rede de salões de beleza está expandindo o aplicativo de agendamento e precisa confirmar, com clientes reais, se a hipótese levantada no Planning (que clientes abandonam o agendamento por falta de horários visíveis) se sustenta antes de entrar na fase de Design.
+
+**Input de exemplo:**
+- `documento_visao`: "Clientes de salões de beleza abandonam o app antes de concluir o agendamento. Hipótese inicial: falta de transparência nos horários disponíveis..."
+- `entrevistas`: ["Entrevista 1, cliente Marta, 34 anos: 'eu entro, escolho o serviço, mas não sei se o horário que eu quero está livre até chegar na última tela'", "Entrevista 2, cliente Joana, 41 anos: 'já desisti duas vezes porque o app pedia meu cartão antes de mostrar os horários'"]
+- `benchmarks`: ["App concorrente X mostra a agenda do profissional antes de pedir dados de pagamento"]
+- `hipoteses_iniciais`: ["H-001: clientes abandonam por falta de horários visíveis"]
+
+**Trecho do output esperado:**
+
+1. PROBLEMA VALIDADO
+Clientes de salão abandonam o agendamento não pela falta de horários, mas porque o app exige dados de pagamento antes de mostrar a disponibilidade real do profissional, confirmado em 2 de 2 entrevistas. Isso resulta em pelo menos duas tentativas de agendamento abandonadas por cliente antes da desistência total.
+
+3. VALIDAÇÃO DE HIPÓTESES
+
+| # | Hipótese | Evidência | Status |
+|---|---|---|---|
+| H-001 | Clientes abandonam por falta de horários visíveis | Entrevista 2, Joana: "já desisti duas vezes porque o app pedia meu cartão antes de mostrar os horários" | Invalidada. Causa real é a ordem das etapas, não a ausência de horários |
 
 ## Critério de sucesso
 

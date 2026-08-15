@@ -1,4 +1,23 @@
+---
+name: doc-rollback-plan
+description: Gera o plano de rollback com critérios de acionamento objetivos e mensuráveis, tempo máximo para decisão, responsável pela decisão separado do responsável pela execução, sequência numerada de passos de reversão testados previamente, validação pós-rollback e contato de escalonamento. Use na fase de Deploy quando houver `plano_deploy`, `arquitetura` e `versao_estavel_anterior` definidos, especialmente quando o deploy envolver migração de banco de dados que precise de estratégia explícita de reversibilidade. Também aciona em 'plano de rollback', 'reversão de deploy', 'critério de rollback', 'reverter versão'. NÃO use para o runbook de tarefas operacionais recorrentes em geral (isso é doc-runbook, escopo mais amplo) nem para analisar a causa de um incidente já ocorrido, que é doc-postmortem.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.1.0
+---
+
 # Skill: Plano de Rollback
+
+## Quando usar
+
+- Na fase de Deploy, quando houver plano de deploy, arquitetura e a versão estável anterior definidos, especialmente quando o deploy envolver migração de banco de dados que precise de reversibilidade explícita.
+- Também aciona em pedidos como "plano de rollback", "reversão de deploy", "critério de rollback" ou "reverter versão".
+
+## Quando NÃO usar
+
+- Para o runbook de tarefas operacionais recorrentes em geral (use doc-runbook, escopo mais amplo).
+- Para analisar a causa de um incidente já ocorrido (use doc-postmortem).
 
 ## Metadados
 
@@ -60,6 +79,40 @@ ANTI-PATTERNS — apply blocking rules:
 - BLOCKED if: database migration reversal is not addressed explicitly when the deploy includes schema changes
   ❌ "Em caso de problemas, reverter para a versão anterior do banco de dados."
   ✅ "Migração M-047 (adição da coluna 'discount_code' na tabela 'orders'): REVERSÍVEL. Script de down-migration: `migrations/M-047-down.sql`. Executar ANTES do rollback da aplicação. Tempo estimado: 2 minutos. Impacto: dados de discount_code inseridos após o deploy serão perdidos — comunicar equipe de suporte antes de executar."
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Definir o critério de acionamento como "se o sistema parecer instável ou houver muitas reclamações dos usuários", uma percepção subjetiva que atrasa a decisão durante o incidente.
+**Comportamento correto ✅:** Definir critérios objetivos e mensuráveis, como "taxa de erros 5xx maior que 2% por 5 minutos consecutivos" ou "health check do serviço de pagamentos falhando por mais de 60 segundos".
+
+**Anti-padrão ❌:** Descrever um passo de execução como "fazer o deploy da versão anterior", sem indicar quem executa, qual comando exato rodar e como validar o resultado.
+**Comportamento correto ✅:** Detalhar cada passo com responsável nomeado, comando exato, duração estimada e validação, como no exemplo do comando `kubectl set image` com verificação de health check antes de avançar.
+
+**Anti-padrão ❌:** Tratar a reversão de migração de banco de dados de forma genérica, como "em caso de problemas, reverter para a versão anterior do banco", sem indicar se a migração é reversível.
+**Comportamento correto ✅:** Especificar explicitamente a reversibilidade de cada migração, com o script de down-migration, a ordem de execução em relação ao rollback da aplicação e o impacto de dados perdidos.
+
+## Exemplo prático
+
+**Contexto:** um marketplace de produtos artesanais vai fazer deploy de uma nova versão que adiciona uma coluna de cupom de desconto na tabela de pedidos, e precisa do plano de rollback antes de subir para produção.
+
+**Input de exemplo:**
+- `plano_deploy`: "Deploy da versão 3.5.0 inclui a migração M-112, que adiciona a coluna 'cupom_aplicado' na tabela 'pedidos'"
+- `arquitetura`: "API em Kubernetes, banco PostgreSQL gerenciado, fila de eventos via SQS"
+- `versao_estavel_anterior`: "v3.4.2"
+- `historico_rollbacks`: "O último rollback, da v3.3.1, levou 12 minutos por falta de script de down-migration pronto"
+
+**Trecho do output esperado:**
+```
+## Critérios de acionamento
+Acionar rollback se: (a) taxa de erros 5xx maior que 2% por 5 minutos consecutivos, OU (b) health check do serviço de pedidos falhando por mais de 60 segundos.
+
+## Passos de execução
+3. Reverter a migração M-112, coluna 'cupom_aplicado'. Responsável: DBA on-call. Comando: psql -f migrations/M-112-down.sql. Duração estimada: 3 minutos. Validação: a consulta à tabela 'pedidos' não retorna mais a coluna 'cupom_aplicado'. Impacto: cupons aplicados após o deploy serão perdidos, comunicar a equipe de atendimento antes de executar.
+4. Deploy da versão anterior, v3.4.2. Responsável: DevOps on-call. Duração estimada: 4 minutos. Validação: health check retorna HTTP 200 em todos os pods.
+
+## Escalonamento
+Se o rollback falhar, acionar Fernanda Rocha, Tech Lead de Plataforma, via WhatsApp, disponível das 8h às 22h.
 ```
 
 ## Critério de sucesso

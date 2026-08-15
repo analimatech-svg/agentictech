@@ -1,4 +1,23 @@
+---
+name: doc-bug-report
+description: Gera um relatório de bug estruturado com passos reproduzíveis determinísticos, severidade justificada por impacto real no usuário ou no negócio, workaround imediato quando existir e hipótese de correção, rastreando o bug ao item de backlog que ele viola e publicando direto em uma ferramenta de gestão via MCP quando disponível. Use quando o usuário reportar um comportamento inesperado observado durante testes ou uso em produção, informando os passos até o erro, o ambiente e, quando houver, evidências como log ou screenshot. Também aciona em 'reportar bug', 'relatório de defeito', 'passos para reproduzir'. NÃO use para investigar a causa raiz de um incidente já resolvido em produção (isso é mais próximo de doc-knowledge-base, seção de troubleshooting) nem para descrever uma melhoria desejada sem comportamento incorreto (isso é doc-backlog).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Relatório de Bug
+
+## Quando usar
+
+- Quando o usuário reportar um comportamento inesperado observado durante testes ou uso em produção, informando os passos até o erro, o ambiente e, quando houver, evidências como log ou screenshot.
+- Também aciona em pedidos como "reportar bug", "relatório de defeito" ou "passos para reproduzir".
+
+## Quando NÃO usar
+
+- Para investigar a causa raiz de um incidente já resolvido em produção (isso fica mais próximo da skill doc-knowledge-base, na seção de troubleshooting).
+- Para descrever uma melhoria desejada sem comportamento incorreto (isso é a skill doc-backlog).
 
 ## Metadados
 
@@ -172,6 +191,48 @@ After generating the Markdown document, check which MCPs are available in the en
 The Markdown document is always the primary output. MCP push is optional and requires explicit user confirmation.
 
 Write in the language of the input. Error messages must always be transcribed in their original language, even if different from the report language.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Escrever os passos de reprodução partindo de um estado implícito, como "1. Acessar o sistema. 2. Fazer login. 3. O erro aparece", sem precondição explícita nem dados específicos.
+**Comportamento correto ✅:** Descrever uma precondição explícita (usuário, perfil, dados existentes) e cada ação com o elemento exato utilizado, para que qualquer desenvolvedor reproduza o bug em menos de 5 minutos.
+
+**Anti-padrão ❌:** Definir a severidade apenas como "Alta" ou "Crítica" sem justificar com impacto no usuário, frequência de ocorrência e disponibilidade de workaround.
+**Comportamento correto ✅:** Justificar a severidade nas três dimensões exigidas: quem é afetado e o que não consegue fazer, se ocorre sempre ou só em condições específicas, e se existe alternativa enquanto o bug não é corrigido.
+
+**Anti-padrão ❌:** Parafrasear a mensagem de erro exibida pelo sistema em vez de transcrevê-la literalmente no relatório.
+**Comportamento correto ✅:** Transcrever mensagens de erro, códigos HTTP e comportamento do sistema literalmente, sem interpretação, porque a paráfrase pode esconder a pista que leva à causa raiz.
+
+## Exemplo prático
+
+**Contexto:** Uma plataforma de venda de ingressos para eventos recebeu o relato de que a compra falha quando o comprador aplica um cupom de desconto no carrinho.
+
+**Input de exemplo:**
+- `descricao_bug`: o sistema exibe erro ao finalizar a compra depois que um cupom de desconto é aplicado ao carrinho
+- `passos_observados`: ["Login com usuário de teste 'comprador.teste@evento.com'", "Adicionar 2 ingressos do evento 'Festival de Inverno' ao carrinho", "Aplicar cupom 'INVERNO20'", "Clicar em 'Finalizar Compra'"]
+- `ambiente`: Chrome 126, ambiente de homologação
+- `evidencias`: mensagem exibida na tela "Erro 500: não foi possível processar o pagamento"
+- `item_backlog_referencia`: US-089
+- `workaround_conhecido`: nenhum
+
+**Trecho do output esperado:**
+```markdown
+1. TITLE
+Checkout: sistema retorna erro 500 ao finalizar compra com cupom de desconto aplicado
+
+2. SEVERITY
+Alta, bloqueia a finalização de compra para todos os compradores que usam cupom (cerca de 30% das compras segundo o time de marketing). Ocorre 100% das vezes em homologação. Nenhum workaround disponível.
+
+3. STEPS TO REPRODUCE
+- Precondition: usuário "comprador.teste@evento.com" autenticado, carrinho vazio.
+1. Adicionar 2 ingressos do evento "Festival de Inverno" ao carrinho.
+2. Aplicar o cupom "INVERNO20".
+3. Clicar em "Finalizar Compra".
+Result: a tela trava por alguns segundos e exibe "Erro 500: não foi possível processar o pagamento". A compra não é registrada.
+
+9. WORKAROUND
+Nenhum workaround disponível. Compradores que tentam usar cupom ficam totalmente bloqueados.
 ```
 
 ## Critério de sucesso

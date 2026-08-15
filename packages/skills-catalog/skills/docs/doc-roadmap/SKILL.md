@@ -1,4 +1,23 @@
+---
+name: doc-roadmap
+description: Gera um roadmap de produto ou projeto organizado em três horizontes Now, Next e Later, comunicando o que está em execução, o que vem a seguir e a direção de longo prazo sem comprometer datas fixas onde o futuro ainda é incerto, com dependências mapeadas e seção explícita de itens fora do escopo. Use na fase de Planning quando houver `business_case` aprovado e `itens_priorizados` com responsável identificado, para comunicar direção estratégica a stakeholders sem virar um cronograma detalhado. Também aciona em 'roadmap de produto', 'horizonte now next later', 'planejamento de longo prazo', 'o que vem por aí'. NÃO use para gerar release notes de uma versão específica já lançada (isso é doc-release-notes) nem para o plano detalhado de execução de um sprint, que fica em requisitos e backlog.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Roadmap
+
+## Quando usar
+
+- Na fase de Planning, quando houver um business case aprovado e itens priorizados com responsável identificado, para comunicar direção estratégica a stakeholders sem virar um cronograma detalhado.
+- Também aciona em pedidos como "roadmap de produto", "horizonte now next later", "planejamento de longo prazo" ou "o que vem por aí".
+
+## Quando NÃO usar
+
+- Para gerar release notes de uma versão específica já lançada (use doc-release-notes).
+- Para o plano detalhado de execução de um sprint, que fica em requisitos e backlog.
 
 ## Metadados
 
@@ -88,6 +107,43 @@ Rules:
 - The "Out of scope" section is mandatory, even if it contains only one item. It protects the team from scope creep conversations.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Comprometer o horizonte Later com uma data fixa, como "implementar arquitetura multi-tenant até o quarto trimestre de 2027", transformando uma intenção de longo prazo em promessa cronológica.
+**Comportamento correto ✅:** Descrever o Later apenas como direção estratégica, sem data comprometida, como "evoluir para multi-tenancy quando a base de clientes justificar o investimento".
+
+**Anti-padrão ❌:** Incluir um item em Now ou Next sem responsável identificado, deixando a entrega sem dono e impossível de rastrear.
+**Comportamento correto ✅:** Atribuir squad, pessoa ou papel responsável a todo item de Now e Next, bloqueando itens anônimos conforme a regra de bloqueio do Prompt base.
+
+**Anti-padrão ❌:** Transformar o roadmap em um cronograma detalhado, com data fixa para cada item de todos os horizontes, a pedido do stakeholder que quer previsibilidade total.
+**Comportamento correto ✅:** Sinalizar essa pressão como uma preocupação de escopo, explicando que um roadmap com todos os itens datados é um plano de projeto, não um roadmap, e manter Later sem compromisso de data.
+
+## Exemplo prático
+
+**Contexto:** uma plataforma de mentoria em carreira tech está comunicando aos stakeholders a direção dos próximos meses depois de aprovar o business case de expansão para mentoria em grupo.
+
+**Input de exemplo:**
+- `business_case`: "Business case aprovado: expandir de mentoria 1:1 para mentoria em grupo, reduzindo o custo por aluno em 40%"
+- `itens_priorizados`: ["Sala de mentoria em grupo com até 8 alunos, squad Produto", "Sistema de agendamento recorrente para turmas, squad Plataforma"]
+- `restricoes_prazo`: ["Lançamento precisa coincidir com o início do próximo semestre letivo, 15/09/2026"]
+
+**Trecho do output esperado:**
+```
+## Now — em execução
+
+| Item | Responsável | Critério de Conclusão | Status |
+|---|---|---|---|
+| Sala de mentoria em grupo com até 8 alunos | Squad Produto | Sala em produção suportando 8 participantes simultâneos com áudio e vídeo estáveis em teste de carga | No prazo |
+
+## Later — direção
+
+- Evoluir para trilhas de mentoria em grupo por especialidade técnica quando a demanda por turmas segmentadas justificar o investimento.
+
+## Fora do escopo
+
+- Mentoria em grupo com mais de 8 alunos por turma não entra neste roadmap: a qualidade da interação cai comprovadamente acima desse número, segundo o piloto realizado em julho.
 ```
 
 ## Critério de sucesso

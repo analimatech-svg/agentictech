@@ -1,4 +1,23 @@
+---
+name: validator
+description: Valida o software implementado antes do deploy executando o plano de testes contra o código-fonte e os cenários Gherkin de aceite, produzindo relatório com resultado por cenário, casos de teste executados, bugs classificados por severidade, comparação de performance contra o baseline, verificação de segurança, cobertura de testes por módulo e veredicto objetivo de APROVADO, APROVADO COM RESSALVAS ou BLOQUEADO. Use quando o código já estiver implementado conforme a arquitetura e os ADRs, e for preciso confirmar, antes do deploy, que os critérios de aceite Gherkin passam, não há bugs críticos e a performance e a segurança estão dentro do esperado. Também aciona em 'plano de testes', 'cenários Gherkin', 'relatório de validação', 'cobertura de testes'. NÃO use para implementar o código sendo testado (isso é papel da skill builder, que vem antes) nem para publicar a versão validada em produção (isso é papel da skill deploy, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 1.0.0
+---
+
 # Skill: Validator
+
+## Quando usar
+
+- Quando o código já está implementado conforme a arquitetura e os ADRs, e é preciso confirmar, antes do deploy, que os critérios de aceite Gherkin passam, não há bugs críticos e a performance e a segurança estão dentro do esperado.
+- Também aciona em pedidos como "plano de testes", "cenários Gherkin", "relatório de validação" ou "cobertura de testes".
+
+## Quando NÃO usar
+
+- Para implementar o código sendo testado: isso é papel da skill builder, que vem antes.
+- Para publicar a versão validada em produção: isso é papel da skill deploy, que vem depois.
 
 ## Metadados
 
@@ -68,6 +87,49 @@ Rules:
 - Never approve a build with a CRITICAL bug or a FAIL on a critical acceptance criterion.
 - Write in the language of the input.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Emitir veredicto APROVADO mesmo havendo um bug classificado como CRITICAL ou um cenário Gherkin com status FAIL, por pressão de prazo ou por avaliação subjetiva de que "não é tão grave".
+**Comportamento correto ✅:** Aplicar a regra de bloqueio de forma objetiva: qualquer bug CRITICAL ou cenário FAIL resulta automaticamente em BLOQUEADO, sem exceção baseada em julgamento pessoal.
+
+**Anti-padrão ❌:** Registrar um bug encontrado apenas com a descrição do sintoma, sem severidade definida, sem passos de reprodução e sem o comportamento esperado, dificultando a correção posterior.
+**Comportamento correto ✅:** Documentar cada bug com severidade explícita, passos de reprodução reproduzíveis por outra pessoa e a diferença clara entre comportamento esperado e comportamento observado.
+
+**Anti-padrão ❌:** Reportar cobertura de testes como um número único e agregado do projeto inteiro, escondendo módulos com cobertura baixa dentro de uma média geral aceitável.
+**Comportamento correto ✅:** Detalhar a cobertura por módulo e sinalizar explicitamente qualquer módulo abaixo de 70%, mesmo que a média geral do projeto pareça satisfatória.
+
+## Exemplo prático
+
+**Contexto:** Um aplicativo de controle de ponto para equipes de campo de uma empresa de manutenção predial teve o registro de check-in por geolocalização implementado, e precisa ser validado antes de ir para produção.
+
+**Input de exemplo:**
+- `codigo_implementado`: "módulo RegistroPontoContext com caso de uso RegistrarCheckIn, validando raio de 100 metros do local da obra"
+- `plano_testes`: "Plano de testes cobrindo check-in dentro e fora do raio permitido, check-in duplicado no mesmo turno"
+- `criterios_aceite_gherkin`: ["Dado um técnico dentro do raio de 100m da obra, quando ele registra check-in, então o ponto é salvo com status 'válido'", "Dado um técnico fora do raio, quando ele tenta check-in, então o sistema recusa e exibe a distância até a obra"]
+
+**Trecho do output esperado:**
+
+## 1. Resultado por cenário Gherkin
+
+| Cenário | Status | Evidência |
+|---|---|---|
+| Check-in dentro do raio de 100m | PASS | Ponto registrado com status "válido" no teste de integração #12 |
+| Check-in fora do raio | FAIL | Sistema aceitou o check-in mesmo a 350m da obra, sem exibir a distância |
+
+## 3. Bugs encontrados
+
+**BUG-014, severidade CRITICAL.** Passos de reprodução: registrar check-in com geolocalização a mais de 100m da obra cadastrada. Comportamento esperado: sistema recusa e informa a distância. Comportamento observado: check-in é aceito e salvo como válido.
+
+## 6. Cobertura de testes
+
+| Módulo | Cobertura |
+|---|---|
+| RegistroPontoContext | 64%, abaixo do mínimo de 70% |
+
+## 7. Veredicto final
+
+BLOQUEADO. Existe bug CRITICAL (BUG-014) e um cenário Gherkin com status FAIL relacionado à validação de geolocalização.
 
 ## Critério de sucesso
 

@@ -1,4 +1,23 @@
+---
+name: doc-business-case
+description: Gera o documento que justifica a existência de um projeto antes de qualquer desenvolvimento, apresentando o problema específico com evidência mensurável, o custo estimado, o benefício quantificado, o ROI simplificado, pelo menos duas alternativas descartadas com o motivo do descarte (incluindo sempre "não fazer nada") e um critério mensurável de sucesso, bloqueando a geração quando essas alternativas ou o critério de sucesso estiverem ausentes. Use quando o usuário precisar convencer stakeholders a aprovar orçamento ou prioridade para um projeto ainda não iniciado, fornecendo o contexto do problema, o objetivo do projeto e as alternativas já consideradas. Também aciona em 'justificar projeto', 'business case', 'ROI do projeto', 'aprovação de investimento'. NÃO use para planejar a execução técnica depois que o projeto já foi aprovado (isso é doc-backlog) nem para decidir entre opções técnicas de arquitetura (isso é doc-adr).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Business Case
+
+## Quando usar
+
+- Quando o usuário precisar convencer stakeholders a aprovar orçamento ou prioridade para um projeto ainda não iniciado, fornecendo o contexto do problema, o objetivo do projeto e as alternativas já consideradas.
+- Também aciona em pedidos como "justificar projeto", "business case", "ROI do projeto" ou "aprovação de investimento".
+
+## Quando NÃO usar
+
+- Para planejar a execução técnica depois que o projeto já foi aprovado (isso é a skill doc-backlog).
+- Para decidir entre opções técnicas de arquitetura (isso é a skill doc-adr).
 
 ## Metadados
 
@@ -92,6 +111,8 @@ Produce a Business Case Document in Markdown with the following sections:
    
    Rule: "Do nothing" must always be listed. Every alternative must have a specific rejection reason — "insufficient" or "not ideal" are not valid reasons.
 
+   SINGLE-ALTERNATIVE EXCEPTION: the table must always include at least "Do Nothing". Only omit a second additional alternative if, after honest analysis, no other approach was genuinely viable given a pre-existing hard constraint (e.g., a single vendor already under contract, a regulatory mandate that eliminates every other option, a platform already mandated by a prior architecture decision). In that case, replace the second table row with an explicit note, "Why no additional alternative exists", naming the hard constraint and where it comes from. Do not invent a straw-man second alternative (e.g., "hire more staff" with a generic downside) just to satisfy the two-row minimum when it was never seriously considered.
+
 8. MEASURABLE SUCCESS CRITERION
    Define exactly what will be measured, how, and when:
    - Metric: [specific metric]
@@ -106,17 +127,60 @@ Produce a Business Case Document in Markdown with the following sections:
 
 Rules:
 - Never produce a business case without at least one measurable success criterion. If the requester cannot define one, document that as a blocker and halt.
-- Never approve an alternative table with only one alternative — a business case with a single alternative is a decision already made, not an analysis.
+- Never approve an alternative table with only one alternative — a business case with a single alternative is a decision already made, not an analysis, unless the single-alternative exception above applies and is documented explicitly.
 - The problem description must contain at least one number (cost, time, frequency, error rate, affected users). If none is provided, flag it and ask — or explicitly note it is estimated.
 - Do not use vague benefit language: "it will save time" is not a benefit. "It will save 3 hours per transaction, with 50 transactions/month, at R$120/h = R$18.000/month" is a benefit.
 
 Write in the language of the input. Numbers and financial figures should use the locale of the input language.
 ```
 
+## Anti-padrões
+
+**Anti-padrão ❌:** Apresentar apenas uma alternativa na tabela de alternativas descartadas, tornando o business case uma decisão já tomada disfarçada de análise.
+**Comportamento correto ✅:** Listar pelo menos duas alternativas reais, sempre incluindo "não fazer nada", cada uma com um motivo específico de rejeição, nunca genérico como "insuficiente".
+
+**Anti-padrão ❌:** Inventar uma segunda alternativa genérica, como "contratar mais uma pessoa" com uma desvantagem vaga, só para cumprir a exigência de duas linhas na tabela, quando essa opção nunca foi seriamente considerada.
+**Comportamento correto ✅:** Quando só existe "não fazer nada" como alternativa genuína por causa de uma restrição pré-existente (ex: fornecedor único já contratado, exigência regulatória), documentar isso explicitamente em "Por que não existe alternativa adicional", nomeando a restrição concreta.
+
+**Anti-padrão ❌:** Descrever o problema de forma vaga, como "o processo é ineficiente", sem nenhum dado mensurável de custo, tempo ou frequência.
+**Comportamento correto ✅:** Ancorar o problema em pelo menos um dado mensurável concreto (ex: horas perdidas por dia, taxa de erro, número de pessoas afetadas), sinalizando explicitamente quando o número for estimado.
+
+**Anti-padrão ❌:** Declarar o benefício esperado como "vai economizar tempo" sem quantificar o valor nem indicar como ele será medido.
+**Comportamento correto ✅:** Quantificar cada benefício com método de medição e valor esperado, e quando a quantificação não for possível, explicar o motivo e usar uma métrica proxy explícita.
+
+## Exemplo prático
+
+**Contexto:** O time de RH de uma rede de clínicas odontológicas quer justificar o investimento em automatizar a conferência mensal da folha de ponto dos dentistas, hoje feita manualmente.
+
+**Input de exemplo:**
+- `contexto_problema`: a conferência manual da folha de ponto consome 6 horas por mês de uma analista de RH, com taxa de erro de 12% que gera retrabalho de folha em até 3 clínicas por ciclo
+- `objetivo_projeto`: automatizar o cruzamento entre os registros do relógio de ponto e a escala planejada, gerando alertas de divergência antes do fechamento da folha
+- `alternativas`: ["Não fazer nada, manter a conferência manual", "Contratar mais uma pessoa para dividir a conferência manual", "Automatizar o cruzamento com um script que roda antes do fechamento"]
+
+**Trecho do output esperado:**
+```markdown
+5. EXPECTED BENEFIT
+- Benefício: redução do tempo de conferência da folha de ponto
+- Método de medição: horas registradas pela analista de RH no sistema de apontamento interno
+- Valor esperado: economiza 5 horas por mês a R$45/hora = R$225/mês = R$2.700/ano
+
+7. DISCARDED ALTERNATIVES
+| Alternative | Description | Reason for Rejection |
+|---|---|---|
+| Não fazer nada | Manter a conferência manual | mantém a taxa de erro de 12% e o retrabalho recorrente em até 3 clínicas por ciclo |
+| Contratar mais uma pessoa | Dividir a conferência manual entre duas analistas | dobra o custo fixo mensal sem eliminar a causa raiz do erro humano |
+
+8. MEASURABLE SUCCESS CRITERION
+- Metric: taxa de erro na conferência da folha de ponto
+- Baseline: 12%, medido nos últimos 3 fechamentos
+- Target: abaixo de 2%
+- Evaluation timeline: 90 dias após o go-live
+```
+
 ## Critério de sucesso
 
 - [ ] O problema tem pelo menos um dado mensurável (custo, tempo, frequência, taxa de erro, usuários afetados)
-- [ ] Há pelo menos duas alternativas descartadas, incluindo "não fazer nada", cada uma com motivo específico
+- [ ] Há pelo menos duas alternativas descartadas, incluindo "não fazer nada", cada uma com motivo específico, OU, quando não existe nenhuma alternativa adicional genuína por causa de uma restrição pré-existente documentada, a subseção "Por que não existe alternativa adicional" está presente no lugar de uma segunda opção fabricada
 - [ ] O critério de sucesso é mensurável: tem métrica, valor atual, valor alvo e prazo de avaliação
 - [ ] O benefício esperado está quantificado ou, quando impossível, tem proxy métrico explícito
 - [ ] Os riscos do projeto estão listados com probabilidade, impacto e mitigação

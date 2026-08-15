@@ -1,4 +1,24 @@
+---
+name: doc-persona
+description: Gera uma persona de usuário baseada em dados reais de pesquisa (entrevistas, surveys, analytics, logs de suporte), com perfil demográfico, objetivos, frustrações específicas com evidência, comportamentos observados, citação representativa e anti-persona, nunca em suposições ou estereótipos. Use na fase de Discovery quando houver `dados_pesquisa` documentados e `contexto_produto` definido, especialmente quando existir `segmento_alvo` para distinguir múltiplas personas do mesmo produto. Também aciona em 'persona de usuário', 'perfil do usuário', 'segmento de cliente', 'quem é o usuário'. NÃO use para levantar requisitos funcionais e não funcionais do sistema (isso é doc-requirements, que pode referenciar as personas geradas aqui) nem para desenhar telas ou fluxos de interface.
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Persona
+
+## Quando usar
+
+- Na fase de Discovery, quando houver dados de pesquisa documentados (entrevistas, surveys, analytics ou logs de suporte) e o contexto do produto já estiver definido.
+- Especialmente quando houver um segmento alvo específico para distinguir várias personas do mesmo produto.
+- Também aciona em pedidos como "persona de usuário", "perfil do usuário", "segmento de cliente" ou "quem é o usuário".
+
+## Quando NÃO usar
+
+- Para levantar requisitos funcionais e não funcionais do sistema (use doc-requirements, que pode referenciar as personas geradas aqui).
+- Para desenhar telas ou fluxos de interface.
 
 ## Metadados
 
@@ -111,6 +131,42 @@ Rules:
 - When data is thin: generate the persona with explicit provisional flags on each section where data is insufficient. Do not silently fill gaps with assumptions.
 
 Write in the language of the input.
+```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Gerar uma persona completa a partir apenas do contexto do produto, sem `dados_pesquisa` real, preenchendo objetivos e frustrações com o que "parece razoável" para o segmento.
+**Comportamento correto ✅:** Bloquear a geração e solicitar a fonte de dados (entrevistas, surveys, analytics ou logs de suporte) antes de produzir qualquer seção da persona, como determinado pela regra de bloqueio do Prompt base.
+
+**Anti-padrão ❌:** Descrever uma frustração de forma genérica, como "o sistema é lento" ou "o processo é confuso", sem contexto de quando ocorre nem evidência da fonte.
+**Comportamento correto ✅:** Registrar a frustração no formato "Frustração: [fricção específica]. Contexto: [quando ocorre]. Evidência: [fonte]", como no exemplo do tempo de carregamento da busca observado em sessões de usabilidade.
+
+**Anti-padrão ❌:** Criar uma única persona genérica que representa "todos os usuários" do produto, sem seção de anti-persona, levando o time a usá-la para justificar decisões para segmentos que ela não cobre.
+**Comportamento correto ✅:** Incluir sempre a seção "O que esta persona NÃO é", delimitando explicitamente quais perfis ou comportamentos ficam fora do que esta persona representa.
+
+## Exemplo prático
+
+**Contexto:** uma fintech que oferece controle de fluxo de caixa e emissão de notas fiscais para autônomos quer criar a persona do segmento de freelancers de design que usam o aplicativo no dia a dia.
+
+**Input de exemplo:**
+- `dados_pesquisa`: "6 entrevistas de 45 minutos com freelancers de design, mais análise de 90 dias de dados de uso via analytics"
+- `contexto_produto`: "Aplicativo de controle financeiro e emissão de notas fiscais para autônomos"
+- `segmento_alvo`: "Freelancers de design com faturamento mensal entre R$ 3.000 e R$ 8.000"
+
+**Trecho do output esperado:**
+```
+## Persona: Renata Fontoura
+
+Freelancer de design gráfico que usa o aplicativo para não perder o controle de quanto já faturou no mês.
+
+### Frustração específica
+Frustração: a emissão de nota fiscal trava quando o cadastro do cliente está incompleto.
+Contexto: ocorre ao tentar emitir nota para clientes recém-cadastrados, antes de completar o cadastro.
+Evidência: relatado em 4 das 6 entrevistas e confirmado em 12 tickets de suporte analisados.
+
+### O que esta persona NÃO é
+- Não representa freelancers que faturam acima de R$ 15.000 por mês e já têm contador próprio.
+- Não representa autônomos que usam o aplicativo apenas para consultar saldo, sem emitir notas.
 ```
 
 ## Critério de sucesso

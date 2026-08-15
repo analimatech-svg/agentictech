@@ -1,4 +1,23 @@
+---
+name: doc-test-report
+description: Gera o relatório consolidado de execução dos testes, com total de casos, taxa de aprovação, cobertura em número e porcentagem, bugs bloqueantes separados dos não bloqueantes por severidade, e uma recomendação explícita de go ou no-go para o deploy com justificativa. Use quando os casos de teste já tiverem sido executados (com status Passou, Falhou ou Bloqueado), os bugs já estiverem registrados com severidade, e existir um plano de testes com critérios de saída definidos para comparar o resultado. Também aciona em 'relatório de testes', 'test report', 'go ou no-go', 'resultado da execução dos testes'. NÃO use para definir os casos que serão executados (isso é doc-test-cases) nem para definir o escopo e critérios de saída antes da execução (isso é doc-test-plan).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: "1.1.0"
+---
+
 # Skill: Relatório de Testes
+
+## Quando usar
+
+- Quando os casos de teste já tiverem sido executados (com status Passou, Falhou ou Bloqueado), os bugs já estiverem registrados com severidade, e existir um plano de testes com critérios de saída para comparar o resultado.
+- Quando o pedido mencionar relatório de testes, test report, go ou no-go, ou resultado da execução dos testes.
+
+## Quando NÃO usar
+
+- Para definir os casos que serão executados (use doc-test-cases).
+- Para definir o escopo e os critérios de saída antes da execução (use doc-test-plan).
 
 ## Metadados
 
@@ -57,6 +76,40 @@ ANTI-PATTERNS — apply blocking rules:
   ❌ "Cobertura de testes: 92%."
   ✅ "Cobertura de testes: 92% (92/100 casos planejados executados). Casos não executados: 8 — bloqueados por indisponibilidade do ambiente de integração nos dias 03 e 04/07."
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Encerrar o relatório sem uma recomendação explícita de go ou no-go, deixando frases vagas como "a maioria dos casos passou" para que o leitor decida por conta própria se o deploy pode seguir.
+**Comportamento correto ✅:** Declarar explicitamente go ou no-go, com justificativa que compara o resultado obtido contra os critérios de saída definidos no plano de testes.
+
+**Anti-padrão ❌:** Listar um bug bloqueante sem severidade classificada e sem indicar qual fluxo de usuário ele afeta, dificultando priorizar a correção.
+**Comportamento correto ✅:** Registrar cada bug bloqueante com severidade, fluxo de usuário impactado, se existe workaround e se ele de fato impede o deploy.
+
+**Anti-padrão ❌:** Reportar a cobertura apenas em percentual ("92% de cobertura"), sem informar os números absolutos nem o motivo dos casos não executados.
+**Comportamento correto ✅:** Expressar a cobertura em número absoluto e percentual do total planejado, explicando o motivo de qualquer caso não executado.
+
+## Exemplo prático
+
+**Contexto:** Um marketplace de artesanato executou o suite de testes do novo checkout antes do lançamento e precisa da recomendação de go ou no-go para o deploy em produção.
+
+**Input de exemplo:**
+- `casos_executados`: [{id: "TC-101", status: "Passou"}, {id: "TC-114", status: "Falhou"}, ...]
+- `bugs_registrados`: [{id: "BUG-009", severidade: "Crítica", descricao: "cupom de desconto duplica o valor abatido quando o pagamento é via PIX"}]
+- `plano_testes`: critério de saída exige 95% dos casos passando e zero bugs críticos abertos
+- `data_execucao`: de 2026-08-04 a 2026-08-08
+- `ambiente`: homologação
+
+**Trecho do output esperado:**
+
+1. Sumário executivo: 112 de 120 casos executados passaram (93%). Critério de saída exige 95%. 1 bug crítico bloqueia o checkout via PIX.
+
+3. Bugs bloqueantes:
+
+| ID | Severidade | Descrição | Fluxo afetado | Bloqueante | Workaround |
+|---|---|---|---|---|---|
+| BUG-009 | Crítica | Cupom de desconto duplica o valor abatido no pagamento via PIX, gerando cobrança menor que o correto | Checkout, etapa de pagamento | Sim | Não |
+
+6. Recomendação: NO-GO. 112/120 casos passaram (93%), abaixo do critério de saída de 95%. O bug BUG-009 causa perda financeira direta no checkout via PIX. Recomendação: corrigir BUG-009, reexecutar o suite de pagamento e reavaliar antes de liberar o deploy.
 
 ## Critério de sucesso
 

@@ -1,4 +1,23 @@
+---
+name: architecture
+description: Define a estrutura técnica da solução a partir do design funcional aprovado, produzindo um pacote de arquitetura em Markdown com visão C4, bounded contexts em DDD, decisões técnicas de alto nível, ADRs, mapa de dependências, User Stories enriquecidas com Gherkin, estratégia de observabilidade e riscos técnicos. Use quando o design funcional e os requisitos não funcionais já estiverem aprovados e for preciso decidir padrões de camadas, módulos, integrações externas e registrar decisões arquiteturais relevantes antes de iniciar a implementação. Também aciona em 'documento de arquitetura', 'ADR', 'bounded context', 'C4 diagram'. NÃO use para desenhar jornadas e telas (isso é papel da skill design, que vem antes) nem para implementar código (isso é papel da skill builder, que vem depois).
+license: CC-BY-4.0
+metadata:
+  author: MaestroAI-Tech
+  version: 2.0.0
+---
+
 # Skill: Architecture
+
+## Quando usar
+
+- Quando o design funcional e os requisitos não funcionais já estão aprovados e é preciso decidir padrões de camadas, módulos, integrações externas e registrar decisões arquiteturais relevantes antes de iniciar a implementação.
+- Também aciona em pedidos como "documento de arquitetura", "ADR", "bounded context" ou "C4 diagram".
+
+## Quando NÃO usar
+
+- Para desenhar jornadas e telas: isso é papel da skill design, que vem antes.
+- Para implementar código: isso é papel da skill builder, que vem depois.
 
 ## Metadados
 
@@ -81,6 +100,43 @@ BLOCKING RULES (apply before returning the document):
 - BLOCKED if: any domain layer component has a dependency on an infrastructure component — even labeled "temporary" or "for convenience." Restructure before accepting.
 - BLOCKED if: the document prescribes implementation details (specific library names, class names, method signatures). Architecture defines structure and constraints, not code.
 ```
+
+## Anti-padrões
+
+**Anti-padrão ❌:** Tomar uma decisão técnica irreversível ou que afeta mais de um bounded context (como escolha de banco de dados ou estratégia de autenticação) sem registrar um ADR com contexto, alternativas e consequências.
+**Comportamento correto ✅:** Criar um ADR para toda decisão relevante ou difícil de reverter, documentando o problema, as alternativas rejeitadas com a razão e o impacto esperado da escolha.
+
+**Anti-padrão ❌:** Nomear bounded contexts a partir de camadas técnicas, como "DatabaseModule" ou "ServiceLayer", em vez de capacidades reais do domínio.
+**Comportamento correto ✅:** Nomear cada bounded context com um termo da linguagem ubíqua do negócio, como "BillingContext" ou "SchedulingContext", refletindo o que o contexto representa para o usuário.
+
+**Anti-padrão ❌:** Tratar observabilidade como item de rodapé, com a estratégia se resumindo a "adicionar logs", sem definir estrutura de campos, métricas de negócio com threshold ou pontos de rastreamento.
+**Comportamento correto ✅:** Definir a estratégia de observabilidade desde o início da arquitetura, especificando a estrutura dos logs, no mínimo três métricas de negócio com limite numérico e a estratégia de rastreamento nas fronteiras dos casos de uso.
+
+## Exemplo prático
+
+**Contexto:** Um marketplace de serviços de reforma residencial já tem o design funcional aprovado para o fluxo de orçamento entre morador e prestador, e precisa definir a arquitetura técnica do módulo de propostas antes de iniciar a implementação.
+
+**Input de exemplo:**
+- `design_funcional`: "User Story: Como Morador, quero receber propostas de reforma de múltiplos prestadores em um único lugar, para comparar preço e prazo sem trocar mensagens separadas..."
+- `requisitos_nao_funcionais`: ["Disponibilidade de 99.5% no módulo de propostas", "Latência máxima de 400ms para listar propostas de um pedido"]
+- `contexto_negocio`: "Equipe de 4 engenheiros, prazo de 3 meses até o piloto em uma cidade"
+- `stack_existente`: ["Node.js", "PostgreSQL", "AWS"]
+
+**Trecho do output esperado:**
+
+## 3. Bounded Contexts
+
+- `PropostaContext`: responsável pelo ciclo de vida de uma proposta de reforma, desde o envio pelo prestador até a aceitação pelo morador.
+- `PrestadorContext`: cadastro e reputação de prestadores, consumido pelo PropostaContext via evento, não por chamada direta.
+
+## 5. ADRs
+
+**ADR-002: Comunicação entre PropostaContext e PrestadorContext via evento de domínio**
+Status: Aceito
+Contexto: o PropostaContext precisa saber a reputação atual do prestador ao exibir uma proposta, mas não deve depender diretamente do banco de dados do PrestadorContext.
+Decisão: PrestadorContext publica o evento `ReputacaoPrestadorAtualizada` sempre que a nota muda, e PropostaContext mantém uma projeção local de leitura.
+Alternativas rejeitadas: consulta síncrona direta ao PrestadorContext, rejeitada por criar acoplamento forte e risco de indisponibilidade em cascata.
+Consequências: leitura de reputação passa a ter uma janela de eventual inconsistência de poucos segundos, aceitável para este caso de uso.
 
 ## Critério de sucesso
 
